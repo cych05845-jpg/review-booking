@@ -419,7 +419,7 @@ async function fetchAdmin(pass,silent){
         if(adminLevel==='admin'){ cfgDraft=DAYS.map(d=>({date:d.date,shifts:[...d.shifts]})); buildCfgEditor(); }
         if(adminLevel==='admin'||adminLevel==='super'){ fetchFormsList(); }
         if(adminLevel==='admin'){ setTimeout(renderZoneBox, 300); }
-        toast(adminLevel==='admin'?'已進入管理（護理長）':'已進入檢視');
+        toast(adminLevel==='admin'?'已進入管理（護理長）':adminLevel==='super'?'已進入督導簽核':'已進入檢視（小組長以上）');
       }
       render();
     } else if(!silent){ toast('密碼錯誤'); }
@@ -925,12 +925,19 @@ function setStage(s){
   document.getElementById('tab2').classList.toggle('active',s===2);
   document.querySelectorAll('.self').forEach(i=>i.disabled=(s!==1));
   document.querySelectorAll('.sup').forEach(i=>i.disabled=(s!==2));
-  document.getElementById('wrap1').classList.toggle('dim',s!==1); // 受考人簽名僅階段1
-  document.getElementById('wrap2').classList.toggle('dim',s!==2); // 主管簽名僅階段2
-  // 督導(SV)簽名欄：HN表在②欄、其他表在③欄；非督導登入一律鎖住
+  // 督導(SV)該簽的欄：HN表在②欄、其他表在③欄
   const svWrap=(formPerson&&formPerson.role==='HN')?'wrap2':'wrap3';
-  const svEl=document.getElementById(svWrap);
-  if(svEl){ if(adminLevel==='super') svEl.classList.remove('dim'); else svEl.classList.add('dim'); }
+  if(adminLevel==='super'){
+    // 督導登入：只開「督導該簽的那一欄」，另外兩欄一律鎖住，避免簽錯欄、找不到存鈕
+    ['wrap1','wrap2','wrap3'].forEach(w=>{
+      const el=document.getElementById(w); if(el) el.classList.toggle('dim', w!==svWrap);
+    });
+  }else{
+    document.getElementById('wrap1').classList.toggle('dim',s!==1); // 受考人簽名僅階段1
+    document.getElementById('wrap2').classList.toggle('dim',s!==2); // 主管簽名僅階段2
+    const svEl=document.getElementById(svWrap);                     // 非督導登入：督導欄一律鎖住
+    if(svEl) svEl.classList.add('dim');
+  }
 }
 
 function openForm(id, person, asAdmin){
@@ -1385,9 +1392,9 @@ function buildOfficialPrint(){
   // 依各職類正式表結構，cat 當第一欄（直書），每項一列，末加小計
   let rows='';
   if(form){
+    let ki=0;                       // ★ 跨類別連續計號，與畫面 data-key 一致（修正：敬業態度以下列印空白）
     form.cats.forEach((c,ci)=>{
       const lines=[];
-      let ki=0;
       c.groups.forEach(g=>{
         if(g.sub) lines.push(`<td class="pd-sub" colspan="4">${g.sub}</td>`);
         g.items.forEach(it=>{
