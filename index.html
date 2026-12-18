@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>急診護理考核 v18</title>
+<title>急診護理考核 v19</title>
 <style>
   :root{
     --bg:#F5F7F9; --surface:#FFFFFF; --ink:#1F2A37; --muted:#5B6876; --hair:#E4E9ED;
@@ -371,7 +371,7 @@
 
 <header>
   <div class="head-inner">
-    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v18</span></small></div>
+    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v19</span></small></div>
     <button class="admin-toggle" id="adminBtn">主管專區</button>
   </div>
 </header>
@@ -686,16 +686,28 @@ function nextRoundName(r){
   return m[2]==='一' ? m[1]+'第二季' : (+m[1]+1)+'第一季';
 }
 function currentRoundName(){ return SETTINGS.round||curRoundDefault(); }
+// 考核名單由後端組成：帳號中心（啟用中）＋ roster 分頁裡帳號中心沒有的人
 function rosterDiff(){
   if(!Object.keys(STAFF).length) return null;
-  const inRoster=new Set(ROSTER.map(p=>p.name));
+  const S=STAFF, names=Object.keys(S);
   return {
-    roleDiff: ROSTER.filter(p=>STAFF[p.name]&&TITLE2ROLE[STAFF[p.name].title]&&TITLE2ROLE[STAFF[p.name].title]!==p.role)
-                .map(p=>`${p.name}（名單：${roleLabel(p.role)}／帳號中心：${STAFF[p.name].title}）`),
-    inactive: ROSTER.filter(p=>isInactive(p.name)).map(p=>p.name+(STAFF[p.name].note?'（'+STAFF[p.name].note+'）':'')),
-    notInRoster: Object.keys(STAFF).filter(n=>!inRoster.has(n)&&STAFF[n].active!==false&&TITLE2ROLE[STAFF[n].title]).map(n=>`${n}（${STAFF[n].title}）`),
-    notInAcc: ROSTER.filter(p=>!STAFF[p.name]).map(p=>`${p.name}（${roleLabel(p.role)}）`),
+    fromAcc: ROSTER.filter(p=>S[p.name]).length,
+    supplement: ROSTER.filter(p=>!S[p.name]).map(p=>`${p.name}（${roleLabel(p.role)}）`),
+    inactive: names.filter(n=>S[n].active===false&&TITLE2ROLE[S[n].title]).map(n=>n+(S[n].note?'（'+S[n].note+'）':'')),
+    unmapped: names.filter(n=>S[n].active!==false&&!TITLE2ROLE[S[n].title]).map(n=>`${n}（${S[n].title||'未填職稱'}）`),
+    // 後端還是舊版時：名單裡的職類跟帳號中心不同
+    stale: ROSTER.filter(p=>S[p.name]&&TITLE2ROLE[S[p.name].title]&&TITLE2ROLE[S[p.name].title]!==p.role).length,
   };
+}
+async function refreshAccounts(){
+  const b=$('rdRefresh'); if(b){ b.disabled=true; b.textContent='讀取中…'; }
+  try{
+    const r=await api({action:'staff',pass:adminPass,refresh:true});
+    if(r&&r.ok){ STAFF=r.staff||{}; staffError=r.error||''; await loadFromServer(); await fetchFormsList();
+      toast(`已重新讀取帳號中心（${Object.keys(STAFF).length} 個帳號），考核名單已更新`); }
+    else toast('讀取失敗');
+  }catch(e){ toast('連線失敗'); }
+  renderAdminArea();
 }
 function renderRoundBox(){
   const box=$('roundBox'); if(!box) return;
@@ -714,22 +726,23 @@ function renderRoundBox(){
   h+=`<div class="round-row"><button class="cfg-clear" id="rdNewRound" style="flex:1">封存本季並開新一輪</button></div>`;
   h+=`<div class="cfg-note">目前的考核表和預約會另存成「forms_封存名稱」「bookings_封存名稱」兩個分頁，確認份數一致後才清空；考核名單、開放日期、簽名檔保留。第一次做之前，建議先在試算表「檔案 → 建立副本」備份。</div>`;
   h+=`<div class="cfg-note">封存後的季別會出現在最上方的季別切換，護理長和督導都能點進去查詢、列印。${ROUNDS.length?'已封存：'+ROUNDS.map(r=>esc(roundLabel(r))).join('、'):''}</div>`;
-  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:14px">名單比對（考核名單 vs 帳號中心）</div>`;
+  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:14px">考核名單（依帳號中心）</div>`;
   const d=rosterDiff();
   if(!d) h+=`<div class="cfg-note">${staffError?esc(staffError):'讀取帳號中心中…'}</div>`;
   else{
-    const sec=(t,arr,cls)=>arr.length?`<div class="${cls}"><b>${t}（${arr.length}）</b><br>${arr.map(esc).join('、')}</div>`:'';
-    const any=d.roleDiff.length+d.inactive.length+d.notInRoster.length+d.notInAcc.length;
-    h+= any ? sec('職類不一致：會開到錯的考核表，請改 roster 分頁',d.roleDiff,'warnbox')
-      + sec('帳號中心停用：不算應評人數',d.inactive,'warnbox')
-      + sec('帳號中心有、考核名單沒有',d.notInRoster,'warnbox')
-      + sec('考核名單有、帳號中心沒有（查不到員編）',d.notInAcc,'warnbox')
-      : '<div class="okbox">兩邊名單一致。</div>';
-    h+='<div class="cfg-note">考核名單在試算表的 roster 分頁（name｜role｜email），改完重新整理此頁即可。員編一律以帳號中心為準。</div>';
+    const sec=(t,arr,cls,tail)=>arr.length?`<div class="${cls}"><b>${t}（${arr.length}）</b><br>${arr.map(esc).join('、')}${tail?'<br>'+tail:''}</div>`:'';
+    h+= d.stale
+      ? `<div class="warnbox">後端還是舊版，名單仍讀 roster 分頁（有 ${d.stale} 人職類與帳號中心不同）。請部署新版 Code.gs。</div>`
+      : `<div class="okbox">考核名單共 ${ROSTER.length} 人：帳號中心 ${d.fromAcc} 人（依職稱決定考核表）${d.supplement.length?'＋補充 '+d.supplement.length+' 人':''}。</div>`;
+    h+= sec('補充名單：帳號中心沒有帳號，從 roster 分頁補進來',d.supplement,'warnbox','已離職的請從 roster 分頁刪掉；在職的建議到帳號中心補建帳號，之後就不用另外補。')
+      + sec('帳號中心停用（留停／長假），不列入本季考核',d.inactive,'cfg-note')
+      + sec('職稱不屬於護理考核表，不列入',d.unmapped,'cfg-note');
   }
+  h+=`<div class="round-row"><button class="addbtn" id="rdRefresh">重新讀取帳號中心</button><span class="cfg-note" style="margin:0">帳號中心改了人員，最慢 10 分鐘自動更新；要立刻生效就按這裡。</span></div>`;
   box.innerHTML=h;
   $('rdSave').onclick=saveRoundSettings;
   $('rdNewRound').onclick=doNewRound;
+  $('rdRefresh').onclick=refreshAccounts;
 }
 async function saveRoundSettings(){
   try{ const r=await api({action:'setSettings',pass:adminPass,period:$('rdPeriod').value,notes:$('rdNotes').value});
@@ -1749,7 +1762,7 @@ function reflectCollapse(boxId){ applyCollapse(boxId); }
 
 /* ---------- 主管專區：季別切換＋進度＋分頁 ---------- */
 let adminSection='forms';
-const SECTION_NAME={forms:'考核表', rank:'成績排名', book:'預約與開放日期', setup:'季別與名單'};
+const SECTION_NAME={forms:'考核表', rank:'成績排名', book:'預約與開放日期', setup:'季別與名單'};   // 名單＝帳號中心
 function sectionsFor(){
   if(adminLevel==='view') return ['book'];
   if(adminLevel==='super') return ['forms'];
