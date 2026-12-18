@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>考核會談時段預約 v16</title>
+<title>急診護理考核 v17</title>
 <style>
   :root{
     --bg:#F5F7F9; --surface:#FFFFFF; --ink:#1F2A37; --muted:#5B6876; --hair:#E4E9ED;
@@ -218,7 +218,65 @@
   .grand b{color:var(--teal-dark);}
   .fb-area, .remark-area{width:100%; min-height:60px; border:1px solid var(--hair); border-radius:8px; padding:8px;
     font:inherit; font-size:13px; resize:vertical; box-sizing:border-box;}
-  .form-actions{padding:14px 22px 20px;}
+  .form-actions{padding:14px 22px 20px; flex-wrap:wrap;}
+  .form-actions .btn{flex:1 1 30%; min-width:92px; padding:11px 8px; font-size:14px;}
+  .form-actions .btn:disabled{opacity:.5; cursor:wait;}
+  .btn-done{background:#0B7468; color:#fff;}
+  .btn-send{background:#FAF1E4; color:#9A5B2A; border:1px solid #E8C9A0;}
+  .ro-banner{background:#FFF7E6; border:1px solid #F0D9A8; color:#8A5A12; border-radius:9px; padding:8px 11px; font-size:12.5px; margin-bottom:12px;}
+
+  /* 首頁封面 */
+  #cover{padding-top:18px;}
+  .cover-hero{background:linear-gradient(140deg,#0E8C7F 0%,#0B6158 100%); color:#fff; border-radius:18px;
+    padding:22px 20px 20px; margin-bottom:16px;}
+  .cover-org{font-size:12px; letter-spacing:1px; opacity:.85;}
+  .cover-title{font-size:25px; font-weight:800; margin:6px 0 2px; letter-spacing:.5px; line-height:1.25;}
+  .cover-round{display:inline-block; font-size:14px; font-weight:700; background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.35); border-radius:99px; padding:2px 12px; margin-top:6px;}
+  .cover-period{font-size:13px; margin-top:10px; opacity:.95; white-space:pre-wrap;}
+  .cover-card{display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
+    background:#fff; border:1px solid var(--hair); border-radius:14px; padding:15px 16px; margin-bottom:10px;
+    font:inherit; color:var(--ink); transition:border-color .12s, transform .06s;}
+  .cover-card:hover{border-color:var(--teal); transform:translateY(-1px);}
+  .cover-card .ic{flex:0 0 42px; height:42px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    background:var(--teal-soft); color:var(--teal-dark);}
+  .cover-card .ic svg{width:22px; height:22px;}
+  .cover-card b{display:block; font-size:16px;}
+  .cover-card small{display:block; font-size:12.5px; color:var(--muted); margin-top:1px;}
+  .cover-card .chev{margin-left:auto; color:#B4BEC8; font-size:20px;}
+  .cover-card.alt .ic{background:#EEF0FF; color:#4F46E5;}
+  .cover-card.adm .ic{background:#F1F4F6; color:#5B6876;}
+  .cover-info{background:#fff; border:1px solid var(--hair); border-radius:14px; padding:4px 16px; margin-top:4px;}
+  .cover-info summary{cursor:pointer; font-weight:700; padding:11px 0; list-style:none; display:flex; align-items:center; gap:8px;}
+  .cover-info summary::-webkit-details-marker{display:none;}
+  .cover-info summary::after{content:'▾'; margin-left:auto; color:var(--muted); font-weight:500;}
+  .cover-info[open] summary::after{content:'▴';}
+  .cover-info .body{font-size:13.5px; color:var(--ink); padding:0 0 14px; white-space:pre-wrap; line-height:1.65;}
+  .cover-steps{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:4px 0 12px;}
+  .cover-steps div{background:#F6F9FA; border-radius:9px; padding:8px 6px; text-align:center; font-size:11.5px; color:var(--muted); line-height:1.35;}
+  .cover-steps b{display:block; color:var(--teal-dark); font-size:13px;}
+  .home-link{font-size:12px; color:var(--muted); background:none; border:none; padding:0 0 2px; cursor:pointer; display:block;}
+  .view-tip{font-size:12.5px; color:var(--muted); margin-top:10px; line-height:1.55;}
+  .act-btn.primary{background:var(--teal); color:#fff; border-color:var(--teal); font-size:15px; padding:11px 16px;}
+  .act-btn.primary:hover{background:var(--teal-dark);}
+
+  /* 主管專區：流程說明、名單比對、排名 */
+  .flow-legend{display:flex; flex-wrap:wrap; align-items:center; gap:4px; font-size:11.5px; color:var(--muted); margin:0 0 10px;}
+  .flow-legend .st{padding:2px 8px; border-radius:99px; background:#EDF0F3;}
+  .fstage.reviewed{background:#EEF0FF; color:#4F46E5;}
+  .fstage.sent{background:#FAF1E4; color:#C2741A;}
+  .fstage.none{background:#FBE9E7; color:#B4453C;}
+  .empid{font-family:ui-monospace,Menlo,monospace; font-size:11.5px; color:var(--muted); margin-right:4px;}
+  .warnbox{background:#FFF7E6; border:1px solid #F0D9A8; border-radius:9px; padding:8px 10px; font-size:12px; color:#7A4A10; margin:6px 0; line-height:1.55;}
+  .okbox{background:#E3F4F1; border:1px solid #B5DED7; border-radius:9px; padding:8px 10px; font-size:12px; color:var(--teal-dark); margin:6px 0;}
+  .zt tr.tie td{background:#FFF7E6;}
+  .zt td.l{text-align:left;}
+  .round-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:6px 0; font-size:13px;}
+  .round-row input, .round-row select, .round-area{padding:8px 10px; border:1px solid var(--hair); border-radius:8px; font:inherit; font-size:13px;}
+  .round-row input{flex:1; min-width:120px;}
+  .round-area{width:100%; min-height:74px; box-sizing:border-box; resize:vertical;}
+  .sec-sep{border-top:1px dashed var(--hair); margin:12px 0 8px;}
+  #fListInner{max-height:440px; overflow:auto; -webkit-overflow-scrolling:touch;}   /* 長清單自己捲動，排名區不會被推到很下面 */
 
   .toast{position:fixed; left:50%; bottom:80px; transform:translateX(-50%) translateY(20px);
     background:#1F2A37; color:#fff; padding:11px 18px; border-radius:999px; font-size:13.5px;
@@ -262,14 +320,38 @@
 
 <header>
   <div class="head-inner">
-    <div class="title">考核會談時段預約<small>嘉義基督教醫院急診　每場 15 分鐘　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v16</span></small></div>
-    <button class="admin-toggle" id="adminBtn">管理檢視</button>
+    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v17</span></small></div>
+    <button class="admin-toggle" id="adminBtn">主管專區</button>
   </div>
 </header>
 
-<div class="wrap">
-  <div class="panel">
-    <div class="field-label">請選擇您的姓名（依職類分組）</div>
+<!-- 首頁封面 -->
+<div class="wrap" id="cover">
+  <div class="cover-hero">
+    <div class="cover-org">嘉義基督教醫院　急診護理</div>
+    <div class="cover-title">護理人員考核</div>
+    <span class="cover-round" id="coverRound">載入中…</span>
+    <div class="cover-period" id="coverPeriod"></div>
+  </div>
+  <button class="cover-card" id="goSelf">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg></span>
+    <span><b>填寫自評</b><small>不必先預約，會談時間可之後再約</small></span><span class="chev">›</span></button>
+  <button class="cover-card alt" id="goBook">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+    <span><b>預約會談時段</b><small>每場 15 分鐘，選一格即可，可改期</small></span><span class="chev">›</span></button>
+  <button class="cover-card adm" id="goAdmin">
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg></span>
+    <span><b>主管專區</b><small>護理長・督導・小組長以上（需密碼）</small></span><span class="chev">›</span></button>
+  <details class="cover-info" id="coverInfo">
+    <summary>本季期程與說明</summary>
+    <div class="cover-steps"><div><b>①</b>填自評＋簽名</div><div><b>②</b>與護理長會談</div><div><b>③</b>護理長評核</div><div><b>④</b>完成／送督導</div></div>
+    <div class="body" id="coverNotes"></div>
+  </details>
+</div>
+
+<div class="wrap" id="mainView" style="display:none">
+  <div class="panel" id="userPanel">
+    <div class="field-label" id="userPanelLabel">請選擇您的姓名（依職類分組）</div>
     <select id="userSelect"><option value="">— 請選擇 —</option></select>
     <div class="role-line" id="roleLine"></div>
     <input id="userEmail" class="email-inp" type="email" inputmode="email"
@@ -278,6 +360,7 @@
     <div class="actions" id="actions"></div>
   </div>
 
+  <div class="admin-box" id="roundBox" style="display:none"></div>
   <div class="admin-box" id="adminBox"></div>
   <div class="admin-box" id="formsBox" style="display:none"></div>
   <div class="admin-box" id="zoneBox" style="display:none"></div>
@@ -306,7 +389,8 @@
     <div class="form-actions modal-actions">
       <button class="btn btn-ghost" id="formClose">關閉</button>
       <button class="btn btn-primary" id="formSave">儲存</button>
-      <button class="btn btn-ghost" id="formSend" style="display:none">送督導</button>
+      <button class="btn btn-done" id="formDone" style="display:none">評核完成</button>
+      <button class="btn btn-send" id="formSend" style="display:none">送督導複核</button>
       <button class="btn btn-ghost" id="formPrint">列印 / PDF</button>
     </div>
   </div>
@@ -352,9 +436,16 @@ let formsList=[];         // 考核表清單（護理長/督導用）
 let formZone='';          // 目前開啟考核表的區域
 const GROUPS={ '護理師組':['rn','AHN','leader','tech'], '護佐行政組':['an','clerk'] };
 const ZONE_RATIO={ '護理師組':[10,30,60,0], '護佐行政組':null };  // null=人少手動
-let zoneExpect={ '護理師組':67, '護佐行政組':7 };  // 應評人數(可改)
+let zoneExpect={};        // 應評人數：預設＝名單人數－帳號中心停用（可手改）
+let zoneExpectSet={};     // 護理長手改過的組別
 let zoneCounts={ '護理師組':[null,null,null,null], '護佐行政組':[1,2,5,0] };
 let zonePreview={};       // name -> 區域(預覽)
+let zoneNotes={};         // 預覽時的同分說明
+let SETTINGS={round:'',period:'',notes:''};   // 本季名稱、期程、說明（後端 settings 分頁）
+let ROUNDS=[];            // 已封存的季別
+let STAFF={};             // 帳號中心對照：姓名 → {id,title,active,note}（只給護理長/督導）
+let staffError='';
+let view='cover';         // cover / self / book / admin
 let cfgDraft=[];          // 開放日期編輯暫存 [{date, shifts:[]}]
 const LIVE = !!API_URL;
 
@@ -392,11 +483,23 @@ async function loadFromServer(){
     const d=await api();
     ROSTER=d.roster||[]; DAYS=buildDays(d.open||[]);
     occupied=new Set(d.occupied||[]);
+    if(d.settings) SETTINGS=Object.assign({round:'',period:'',notes:''}, d.settings);
+    ROUNDS=d.rounds||[];
     computeRoleDist(); buildUserSelect();
     if(currentUser) await refreshMine();
-    render();
-  }catch(e){ toast('連線失敗，請重新整理頁面'); }
+    renderCover(); render();
+  }catch(e){ toast('連線失敗，請重新整理頁面'); renderCover(); }
 }
+async function fetchStaff(refresh){
+  if(!(adminLevel==='admin'||adminLevel==='super')) return;
+  try{ const r=await api({action:'staff',pass:adminPass,refresh:!!refresh});
+    if(r&&r.ok){ STAFF=r.staff||{}; staffError=r.error||''; }
+    else if(r&&r.reason==='unknown_action'){ staffError='後端尚未更新（請貼上新版 Code.gs 並部署新版本）'; }
+  }catch(e){ staffError='讀取帳號中心失敗'; }
+  renderFormsList(); renderZoneBox(); renderRoundBox(); renderAdmin();
+}
+function empId(name){ const s=STAFF[name]; return s&&s.id?s.id:''; }
+function isInactive(name){ const s=STAFF[name]; return !!(s && s.active===false); }
 async function pollBookings(){
   try{
     const d=await api(); occupied=new Set(d.occupied||[]);
@@ -414,12 +517,13 @@ async function fetchAdmin(pass,silent){
   try{
     const r=await api({action:'admin',pass});
     if(r&&r.ok){ adminBookings=r.bookings||{}; adminPass=pass; adminMode=true; adminLevel=r.level||'view';
-      $('adminBtn').classList.add('on'); $('adminBtn').textContent='結束檢視';
+      $('adminBtn').classList.add('on'); $('adminBtn').textContent='離開主管專區';
       if(!silent){
+        showView('admin');
         if(adminLevel==='admin'){ cfgDraft=DAYS.map(d=>({date:d.date,shifts:[...d.shifts]})); buildCfgEditor(); }
-        if(adminLevel==='admin'||adminLevel==='super'){ fetchFormsList(); }
-        if(adminLevel==='admin'){ setTimeout(renderZoneBox, 300); }
-        toast(adminLevel==='admin'?'已進入管理（護理長）':adminLevel==='super'?'已進入督導簽核':'已進入檢視（小組長以上）');
+        if(adminLevel==='admin'||adminLevel==='super'){ fetchFormsList(); fetchStaff(false); }
+        if(adminLevel==='admin'){ setTimeout(renderZoneBox, 300); renderRoundBox(); }
+        toast(adminLevel==='admin'?'已進入主管專區（護理長）':adminLevel==='super'?'已進入督導複核':'已進入檢視（小組長以上）');
       }
       render();
     } else if(!silent){ toast('密碼錯誤'); }
@@ -470,7 +574,7 @@ function buildCfgEditor(){
       <button class="cfg-save" id="cfgSave">儲存開放設定</button>
       <button class="cfg-clear" id="cfgClear">清空所有預約</button>
     </div>
-    <div class="cfg-note">儲存後立即生效（不需重新部署）。每半年新一輪考核：改好日期→儲存→按「清空所有預約」即可重新開放。</div>`;
+    <div class="cfg-note">儲存後立即生效（不需重新部署）。換新一輪考核請用上方「季別管理 → 封存本季並開新一輪」（會一併封存並清空預約）。</div>`;
   box.innerHTML=rows;
   // 綁定
   box.querySelectorAll('.cfg-row input[type=checkbox]').forEach(c=>c.onchange=()=>{
@@ -507,6 +611,88 @@ async function clearAll(){
   }catch(e){ toast('連線失敗'); }
 }
 
+
+/* ---------- 季別管理・名單比對（僅護理長） ---------- */
+const TITLE2ROLE={'護理長':'HN','副護理長':'AHN','小組長':'leader','護理師':'rn','半日職':'rn','技術員':'tech','助理員':'an','事務員':'clerk'};
+function nextRoundName(r){
+  const m=/^(\d{4})第([一二三四])季$/.exec(String(r||'').trim()); const N='一二三四';
+  if(!m) return '';
+  const i=N.indexOf(m[2]); return i<3 ? m[1]+'第'+N[i+1]+'季' : (+m[1]+1)+'第一季';
+}
+function rosterDiff(){
+  if(!Object.keys(STAFF).length) return null;
+  const inRoster=new Set(ROSTER.map(p=>p.name));
+  return {
+    roleDiff: ROSTER.filter(p=>STAFF[p.name]&&TITLE2ROLE[STAFF[p.name].title]&&TITLE2ROLE[STAFF[p.name].title]!==p.role)
+                .map(p=>`${p.name}（名單：${roleLabel(p.role)}／帳號中心：${STAFF[p.name].title}）`),
+    inactive: ROSTER.filter(p=>isInactive(p.name)).map(p=>p.name+(STAFF[p.name].note?'（'+STAFF[p.name].note+'）':'')),
+    notInRoster: Object.keys(STAFF).filter(n=>!inRoster.has(n)&&STAFF[n].active!==false&&TITLE2ROLE[STAFF[n].title]).map(n=>`${n}（${STAFF[n].title}）`),
+    notInAcc: ROSTER.filter(p=>!STAFF[p.name]).map(p=>`${p.name}（${roleLabel(p.role)}）`),
+  };
+}
+function renderRoundBox(){
+  const box=$('roundBox'); if(!box) return;
+  if(!(adminMode && adminLevel==='admin')){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='block';
+  if(collapseState.roundBox===undefined) collapseState.roundBox=!!SETTINGS.round;
+  const cur=SETTINGS.round;
+  const nF=formsList.length, nB=Object.keys(adminBookings||{}).length;
+  const oldDef=cur||'2026第一季', newDef=cur?nextRoundName(cur):'2026第二季';
+  let h=`<h4>季別管理・名單比對</h4>`;
+  h+=`<div class="round-row">目前季別：<b>${cur?esc(cur):'未命名（目前資料為上一輪）'}</b>　考核表 ${nF} 份・預約 ${nB} 筆</div>`;
+  h+=`<div class="round-row"><input id="rdPeriod" placeholder="期程（首頁顯示），例：自評 12/24 前；會談 12/22–1/9" value="${esc(SETTINGS.period)}"></div>`;
+  h+=`<textarea class="round-area" id="rdNotes" placeholder="首頁「本季期程與說明」（空白則顯示預設流程說明）">${esc(SETTINGS.notes)}</textarea>`;
+  h+=`<div class="round-row"><button class="cfg-save" id="rdSave">儲存期程與說明</button></div>`;
+  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:13px">開新一輪</div>`;
+  h+=`<div class="round-row">封存名稱<input id="rdOld" value="${esc(oldDef)}">新季別<input id="rdNew" value="${esc(newDef)}"></div>`;
+  h+=`<div class="round-row"><button class="cfg-clear" id="rdNewRound" style="flex:1">封存本季並開新一輪</button></div>`;
+  h+=`<div class="cfg-note">目前的考核表和預約會另存成「forms_封存名稱」「bookings_封存名稱」兩個分頁，確認份數一致後才清空；考核名單、開放日期、簽名檔保留。第一次做之前，建議先在試算表「檔案 → 建立副本」備份。</div>`;
+  h+=`<div class="cfg-note">已封存的季別：在下方「考核表」清單上方的「季別」切換查詢（督導也看得到）。${ROUNDS.length?'目前有：'+ROUNDS.map(esc).join('、'):''}</div>`;
+  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:13px">名單比對（考核名單 vs 帳號中心）</div>`;
+  const d=rosterDiff();
+  if(!d) h+=`<div class="cfg-note">${staffError?esc(staffError):'讀取帳號中心中…'}</div>`;
+  else{
+    const sec=(t,arr,cls)=>arr.length?`<div class="${cls}"><b>${t}（${arr.length}）</b><br>${arr.map(esc).join('、')}</div>`:'';
+    const any=d.roleDiff.length+d.inactive.length+d.notInRoster.length+d.notInAcc.length;
+    h+= any ? sec('職類不一致：會開到錯的考核表，請改 roster 分頁',d.roleDiff,'warnbox')
+      + sec('帳號中心停用：不算應評人數',d.inactive,'warnbox')
+      + sec('帳號中心有、考核名單沒有',d.notInRoster,'warnbox')
+      + sec('考核名單有、帳號中心沒有（查不到員編）',d.notInAcc,'warnbox')
+      : '<div class="okbox">兩邊名單一致。</div>';
+    h+='<div class="cfg-note">考核名單在試算表的 roster 分頁（name｜role｜email），改完重新整理此頁即可。員編一律以帳號中心為準。</div>';
+  }
+  box.innerHTML=h;
+  $('rdSave').onclick=saveRoundSettings;
+  $('rdNewRound').onclick=doNewRound;
+  applyCollapse('roundBox');
+}
+async function saveRoundSettings(){
+  try{ const r=await api({action:'setSettings',pass:adminPass,period:$('rdPeriod').value,notes:$('rdNotes').value});
+    if(r&&r.ok){ SETTINGS=Object.assign(SETTINGS,r.settings||{}); renderCover(); toast('期程與說明已更新，首頁同步顯示'); }
+    else toast(r&&r.reason==='unknown_action'?'後端尚未更新（請部署新版 Code.gs）':'儲存失敗');
+  }catch(e){ toast('連線失敗'); }
+}
+async function doNewRound(){
+  const oldN=$('rdOld').value.trim(), newN=$('rdNew').value.trim();
+  if(!oldN||!newN){ toast('請填封存名稱和新季別'); return; }
+  if(oldN===newN){ toast('兩個名稱不能一樣'); return; }
+  if(ROUNDS.indexOf(oldN)>=0){ toast('「'+oldN+'」已經封存過，請換名稱'); return; }
+  const nF=formsList.length, nB=Object.keys(adminBookings||{}).length;
+  if(!confirm(`將把目前 ${nF} 份考核表、${nB} 筆預約封存為「${oldN}」，然後清空，開始「${newN}」。\n\n考核名單、開放日期、簽名檔保留；封存後可在「歷史季別」查看與列印。\n\n確定嗎？`)) return;
+  const typed=prompt(`再次確認：請輸入新季別名稱「${newN}」`);
+  if((typed||'').trim()!==newN){ toast('名稱不符，已取消（資料沒有變動）'); return; }
+  try{
+    const r=await api({action:'newRound',pass:adminPass,oldName:oldN,newName:newN});
+    if(r&&r.ok){
+      toast(`已封存 ${r.archivedForms} 份考核表，開始「${r.round}」`);
+      SETTINGS.round=r.round; listRound=''; histList=[]; zoneCounts={'護理師組':[null,null,null,null],'護佐行政組':[1,2,5,0]}; zoneExpectSet={}; zonePreview={};
+      await loadFromServer(); await fetchAdmin(adminPass,true); await fetchFormsList(); renderRoundBox(); renderZoneBox();
+    }else{
+      toast(({exists:'這個封存名稱已存在，請換名稱',same:'兩個名稱不能一樣',denied:'需要護理長密碼',
+              copy_mismatch:'封存份數不一致，已停止（資料沒有清空）',unknown_action:'後端尚未更新（請部署新版 Code.gs）'})[r&&r.reason]||'封存失敗，資料沒有清空');
+    }
+  }catch(e){ toast('連線失敗（資料沒有清空）'); }
+}
 /* ---------- 示範資料（API_URL 空白時用，方便預覽） ---------- */
 function loadDemo(){
   const DEMO=[{role:'AHN',n:2},{role:'leader',n:6},{role:'rn',n:52},{role:'tech',n:6},{role:'an',n:4},{role:'clerk',n:3}];
@@ -529,6 +715,10 @@ function loadDemo(){
 let currentUser=null, adminMode=false;
 let formPerson=null, formSlot=null;   // 目前開啟的考核表屬於誰、哪一格
 let formDirty=false;                  // 表單有未儲存變更
+let formAsAdmin=false;                // 由主管專區開啟
+let formLoaded=false;                 // 已從後端載入完成（未載入前不能存，避免把空白蓋回去）
+let formReadonly=false, formRound=''; // 歷史季別唯讀
+let formCurStage='';                  // 目前這份表在後端的狀態
 let sigDates={};                      // 各簽名欄的日期
 let recog=null, recOn=false;          // 語音辨識
 function todayStr(){ const d=new Date(); return d.getFullYear()+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+('0'+d.getDate()).slice(-2); }
@@ -537,9 +727,15 @@ function markSigDate(id){ if(!sigDates[id]){ sigDates[id]=todayStr(); showSigDat
 const $=id=>document.getElementById(id);
 const slotId=(date,sk,t)=>`${date}_${sk}_${t}`;
 function myBooking(){ return myslot; }
-function labelOf(id){ const [date,sk,t]=id.split('_');
+const WD_TC=['週日','週一','週二','週三','週四','週五','週六'];
+function labelOf(id){ const [date,sk,t]=String(id||'').split('_');
   const day=DAYS.find(d=>d.date===date), sh=SHIFTS.find(s=>s.key===sk);
-  return `${day.d} ${day.wd}　${sh.label} ${t}`; }
+  let dl;
+  if(day) dl=day.d+' '+day.wd;
+  else{ const p=String(date||'').split('-'); const dd=new Date(date+'T00:00:00');
+    dl=(p.length===3&&!isNaN(dd))?(+p[1])+'/'+(+p[2])+' '+WD_TC[dd.getDay()]:String(date||''); }
+  return `${dl}　${sh?sh.label:''} ${t||''}`; }   // 開放日期改了也不會出錯
+function todayISO(){ const d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 
 /* ---------- 行事曆：時間換算（台北 UTC+8，無日光節約） ---------- */
 function slotDateTimes(id){
@@ -920,13 +1116,21 @@ function recalcForm(){
   if($('supTotal'))  $('supTotal').textContent=mt;
 }
 function setStage(s){
+  const isHNform = !!(formPerson && formPerson.role==='HN');
+  // 護理長開「自己的表」：只能填①自評，②由督導評核
+  if(adminLevel==='admin' && formAsAdmin && isHNform && s===2){ toast('護理長本人的表，②由督導評核'); s=1; }
   formStage=s;
   document.getElementById('tab1').classList.toggle('active',s===1);
   document.getElementById('tab2').classList.toggle('active',s===2);
-  document.querySelectorAll('.self').forEach(i=>i.disabled=(s!==1));
-  document.querySelectorAll('.sup').forEach(i=>i.disabled=(s!==2));
+  document.querySelectorAll('.self').forEach(i=>i.disabled=(s!==1)||formReadonly);
+  document.querySelectorAll('.sup').forEach(i=>i.disabled=(s!==2)||formReadonly);
+  if(formReadonly){                                   // 歷史季別：全部唯讀
+    ['wrap1','wrap2','wrap3'].forEach(w=>{ const el=document.getElementById(w); if(el) el.classList.add('dim'); });
+    document.querySelectorAll('.fb-area,.remark-area').forEach(t=>t.readOnly=true);
+    return;
+  }
   // 督導(SV)該簽的欄：HN表在②欄、其他表在③欄
-  const svWrap=(formPerson&&formPerson.role==='HN')?'wrap2':'wrap3';
+  const svWrap=isHNform?'wrap2':'wrap3';
   if(adminLevel==='super'){
     // 督導登入：只開「督導該簽的那一欄」，另外兩欄一律鎖住，避免簽錯欄、找不到存鈕
     ['wrap1','wrap2','wrap3'].forEach(w=>{
@@ -940,30 +1144,43 @@ function setStage(s){
   }
 }
 
-function openForm(id, person, asAdmin){
+// opts: {round:'歷史季別', readonly:true}
+function openForm(id, person, asAdmin, opts){
+  opts=opts||{};
   person = person || currentUser;
-  formPerson = person; formSlot = id;
+  formAsAdmin=!!asAdmin; formReadonly=!!opts.readonly; formRound=opts.round||'';
+  formLoaded=!LIVE; formCurStage='';
+  // 護理長從「待評核/未預約」開表時，若此人已有預約，改用預約時段當會談日期
+  if(asAdmin && !formReadonly && adminBookings && (!id || /^(self_|walkin_)/.test(String(id)))){
+    const hit=Object.keys(adminBookings).find(k=>adminBookings[k]&&adminBookings[k].name===person.name);
+    if(hit && /^self_/.test(String(id||'self_'))) id=hit;
+  }
+  formPerson = person; formSlot = id||('self_'+todayISO());
   const form = FORMS[person.role] || null;
   activeForm = form;
   const ev = person.role==='HN' ? '督導' : '護理長';
-  let datePart, timePart;
-  if(String(id).indexOf('walkin')===0){
-    const now=new Date(), WD=['週日','週一','週二','週三','週四','週五','週六'];
-    datePart=(now.getMonth()+1)+'/'+now.getDate()+' '+WD[now.getDay()];
-    timePart='臨時 '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  let dateTxt;
+  const sid=String(formSlot);
+  if(sid.indexOf('walkin')===0){
+    const now=new Date();
+    dateTxt=(now.getMonth()+1)+'/'+now.getDate()+' '+WD_TC[now.getDay()]+'（臨時 '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+'）';
+  }else if(sid.indexOf('self_')===0){
+    dateTxt='尚未安排';
   }else{
-    datePart=labelOf(id).split('　')[0]; timePart=labelOf(id).split('　')[1];
+    const lb=labelOf(sid).split('　'); dateTxt=lb[0]+'（'+(lb[1]||'').trim()+'）';
   }
   const body = form ? buildScoreTable(form)
     : `<div class="fp-note">「${roleLabel(person.role)}」考核表範本準備中。</div>`;
+  const eid = (asAdmin && empId(person.name)) ? `<span class="empid">${empId(person.name)}</span>` : '';
   $('formBody').innerHTML=`
+    ${formReadonly?`<div class="ro-banner no-print">歷史季別「${formRound}」唯讀檢視，可列印，不能修改。</div>`:''}
     <div class="fp-head"><div class="org">嘉義基督教醫院　急診　護理部</div>
       <div class="ttl">${form?form.title:roleLabel(person.role)+'考核表'}</div></div>
     <div class="fp-meta">
-      <div><span>姓名</span>${person.name}</div>
+      <div><span>姓名</span>${eid}${person.name}</div>
       <div><span>職類</span>${roleLabel(person.role)}</div>
       <div><span>單位</span>急診</div>
-      <div><span>會談日期</span>${datePart}（${timePart}）</div>
+      <div><span>會談日期</span>${dateTxt}</div>
     </div>
     <div class="stage-tabs no-print">
       <button class="stage-tab active" id="tab1">① 員工自評<small>本人填寫＋本人簽名</small></button>
@@ -975,7 +1192,7 @@ function openForm(id, person, asAdmin){
     <div class="fp-block"><div class="lbl">雙向回饋<button type="button" class="mic-btn no-print" id="micBtn">🎤 語音輸入</button></div>
       <textarea class="fb-area" placeholder="可手動輸入、按「語音輸入」用說的，或點下方常用片語。"></textarea>
       <div class="phrase-row no-print" id="phraseRow"></div></div>
-    <div class="fp-note no-print">簽名：受考人於①簽、${ev}於②簽、上一級主管（督導）於③簽。可用手指或觸控筆，簽錯按清除；簽下後會自動記今天日期。</div>
+    <div class="fp-note no-print">簽名：受考人於①簽、${ev}於②簽；${person.role==='HN'?'副主任':'督導'}只在「送督導複核」時於③簽。可用手指或觸控筆，簽錯按清除；簽下後會自動記今天日期。</div>
     <div class="fp-sign-grid">
       <div class="sig sig-wrap" id="wrap1"><div class="sig-cap">受考人簽名</div>
         <canvas class="sig-pad" id="sig1"></canvas>
@@ -998,9 +1215,10 @@ function openForm(id, person, asAdmin){
   initMic(); renderPhrases();
   // 員工看不到「主管評核」整欄與該頁籤；只有護理長/督導看得到
   $('formBody').classList.toggle('hide-sup', !(adminLevel==='admin'||adminLevel==='super'));
-  // 主管(你)/督導：在自己的簽名欄加「套用/存為 簽名檔」
-  const mySig = adminLevel==='super' ? (person.role==='HN'?'sig2':'sig3')
-              : adminLevel==='admin' ? 'sig2' : null;
+  // 主管/督導：在自己的簽名欄加「套用/存為 簽名檔」
+  const mySig = formReadonly ? null
+              : adminLevel==='super' ? (person.role==='HN'?'sig2':'sig3')
+              : (adminLevel==='admin' && person.role!=='HN') ? 'sig2' : null;
   if(mySig){
     const foot=document.querySelector('#wrap'+mySig.slice(3)+' .sig-foot');
     if(foot){
@@ -1012,28 +1230,48 @@ function openForm(id, person, asAdmin){
       foot.insertBefore(sv, foot.firstChild); foot.insertBefore(ap, foot.firstChild);
     }
   }
-  // 只有護理長（admin）在評核階段才看得到「送督導」
-  const sendBtn=$('formSend'); if(sendBtn) sendBtn.style.display=(adminLevel==='admin')?'inline-block':'none';
-  // 兩階段切換（所有職類都可用）
   document.getElementById('tab1').onclick=()=>setStage(1);
   document.getElementById('tab2').onclick=()=>setStage(2);
-  setStage(asAdmin?2:1);   // 員工開＝自評；護理長從管理開＝接續評核
-  // 載入已暫存的內容（自評/評核都會回填）
-  if(LIVE){ api({action:'loadForm',name:person.name}).then(d=>{ if(d&&d.ok) applyForm(d); }).catch(()=>{}); }
+  setStage((asAdmin && !(adminLevel==='admin' && person.role==='HN'))?2:1);   // 員工＝自評；主管＝評核
+  updateFormButtons();
+  // 載入已存的內容；載入完成前不能存檔
+  if(LIVE){
+    api({action:'loadForm', name:person.name, pass:adminPass||'', round:formRound})
+      .then(d=>{
+        if(!d||!d.ok){ toast(d&&d.reason==='denied'?'沒有權限讀取這份表':'載入失敗，請關閉後重開'); return; }
+        if(d.locked){ formDirty=false; $('formOverlay').classList.remove('show');
+          toast('此考核表已進入主管評核，無法再修改自評'); myFormStage=d.stage; render(); return; }
+        applyForm(d); formLoaded=true; updateFormButtons();
+      })
+      .catch(()=>toast('載入失敗（網路），請關閉後重開；未載入前不能存檔'));
+  }
 }
 
 /* ---------- 收集 / 套用 / 儲存 考核表 ---------- */
+function hasSupScores(){ return [...document.querySelectorAll('.score-inp.sup')].some(i=>i.value!==''); }
+function hasSelfScores(){ return [...document.querySelectorAll('.score-inp.self')].some(i=>i.value!==''); }
 function collectForm(){
+  recalcForm();
   const sc={};
   document.querySelectorAll('.score-inp.self').forEach(i=>{ (sc[i.dataset.key]=sc[i.dataset.key]||{}).self=i.value; });
   document.querySelectorAll('.score-inp.sup').forEach(i=>{ (sc[i.dataset.key]=sc[i.dataset.key]||{}).sup=i.value; });
   sc._sigDates=sigDates;
   sc._remark=(document.querySelector('.remark-area')||{}).value||'';
+  // 各類別主管小計（排名同分時比「臨床業務」＝第1類）
+  const cats=(activeForm?activeForm.cats:[]).map((c,ci)=>+(($('catsup'+ci)||{}).textContent)||0);
+  const sup=hasSupScores();
+  sc._supCats = sup ? cats : [];
+  sc._supTotal = sup ? (+(($('supTotal')||{}).textContent)||0) : '';
   const fb=document.querySelector('.fb-area');
-  return { scores:JSON.stringify(sc), feedback:fb?fb.value:'',
+  return { scores:JSON.stringify(sc), feedback:fb?fb.value:'', score:sc._supTotal,
            sig1:sigData('sig1'), sig2:sigData('sig2'), sig3:sigData('sig3') };
 }
 function applyForm(d){
+  formCurStage=d.stage||'';
+  // 開表時還沒有會談時段、但先前存的是正式預約時段 → 沿用預約時段
+  if(/^self_/.test(String(formSlot)) && d.slotId && !/^(self_|walkin_)/.test(String(d.slotId))){
+    formSlot=d.slotId; const m=$('formBody').querySelector('.fp-meta'); const lb=labelOf(formSlot).split('　');
+    if(m&&m.children[3]) m.children[3].innerHTML='<span>會談日期</span>'+lb[0]+'（'+(lb[1]||'').trim()+'）'; }
   if(d.scores){ let sc={}; try{ sc=JSON.parse(d.scores)||{}; }catch(e){}
     document.querySelectorAll('.score-inp.self').forEach(i=>{ const v=sc[i.dataset.key]; if(v&&v.self!=null&&v.self!=='') i.value=v.self; });
     document.querySelectorAll('.score-inp.sup').forEach(i=>{ const v=sc[i.dataset.key]; if(v&&v.sup!=null&&v.sup!=='') i.value=v.sup; });
@@ -1045,10 +1283,28 @@ function applyForm(d){
   let sc2={}; try{ sc2=JSON.parse(d.scores||'{}')||{}; }catch(e){}
   if(sc2._sigDates){ sigDates=Object.assign({}, sc2._sigDates); ['sig1','sig2','sig3'].forEach(showSigDate); }
   const rmEl=document.querySelector('.remark-area'); if(rmEl&&sc2._remark) rmEl.value=sc2._remark;
-  if(d.stage==='self') toast('已載入員工自評，待會談');
-  else if(d.stage==='done') toast('此表已完成（可檢視/列印）');
+  if(formReadonly) return;
+  if(d.stage==='self' && formAsAdmin) toast('已載入員工自評，請接續評核');
+  else if(d.stage==='sent') toast(adminLevel==='super'?'待督導複核：請於督導欄簽名後按「複核完成」':'此表已送督導複核');
+  else if(d.stage==='done') toast('此表已完成（可檢視／列印；修改後按儲存仍維持完成）');
+}
+function updateFormButtons(){
+  const B=(id,on,label,cls)=>{ const b=$(id); if(!b) return; b.style.display=on?'':'none';
+    if(label) b.textContent=label; b.disabled=!formLoaded; };
+  const isHN=!!(formPerson&&formPerson.role==='HN');
+  if(formReadonly){ B('formSave',false); B('formDone',false); B('formSend',false); return; }
+  if(adminLevel==='super'){
+    B('formSave',true,'暫存'); B('formDone',true,'複核完成'); B('formSend',false);
+  }else if(adminLevel==='admin' && formAsAdmin){
+    if(isHN){ B('formSave',true,'暫存自評'); B('formDone',false); B('formSend',true,'送督導複核'); }
+    else{ B('formSave',true,(formCurStage==='done'||formCurStage==='sent')?'儲存修改':'暫存');
+          B('formDone',true,'評核完成'); B('formSend',true,'送督導複核'); }
+  }else{
+    B('formSave',true,'儲存自評'); B('formDone',false); B('formSend',false);
+  }
 }
 function saveMySig(id){
+
   const d=sigData(id); if(!d){ toast('請先在此欄簽一次名，再存為簽名檔'); return; }
   api({action:'saveSig', pass:adminPass, dataURL:d})
     .then(r=>{ if(r&&r.ok) toast('簽名檔已儲存，下次可一鍵套用'); else toast('儲存失敗'); })
@@ -1060,26 +1316,61 @@ function applyMySig(id){
                else toast('尚無簽名檔，請先「存為簽名檔」'); })
     .catch(()=>toast('連線失敗'));
 }
-function saveForm(targetStage){
+// action: 'save'(暫存/儲存) | 'done'(評核完成／複核完成) | 'send'(送督導複核)
+function saveForm(action){
+  action=action||'save';
   if(!formPerson){ toast('沒有開啟中的考核表'); return; }
-  const d=collectForm();
-  // 決定狀態與權限模式
+  if(formReadonly){ toast('歷史季別僅供檢視'); return; }
+  if(LIVE && !formLoaded){ toast('考核表還在載入，請稍候再按（避免空白蓋掉已存內容）'); return; }
+  const isHN=formPerson.role==='HN', who=formPerson.name;
   let stage, mode;
-  if(targetStage){ stage=targetStage; mode=(targetStage==='self')?'self':'sup'; }
-  else if(adminLevel==='super'){ stage='done'; mode='sup'; }        // 督導簽完＝完成
-  else if(adminMode && formStage===2){ stage='reviewed'; mode='sup'; } // 護理長評核暫存
-  else { stage='self'; mode='self'; }                               // 員工自評
-  const score=parseInt(($('supTotal')||{}).textContent)||'';
+  if(adminLevel==='super'){
+    mode='sup';
+    if(action==='done'){
+      if(!sigData(isHN?'sig2':'sig3')){ toast('請先在督導欄簽名'); return; }
+      if(!confirm(`確定「${who}」督導複核完成？`)) return;
+      stage='done';
+    } else stage=(formCurStage==='done')?'done':'sent';
+  }else if(adminLevel==='admin' && formAsAdmin){
+    if(isHN){                                   // 護理長本人的表
+      if(action==='send'){
+        if(!sigData('sig1')){ toast('請先在受考人欄簽名'); return; }
+        if(!confirm('確定把自己的考核表送督導複核？送出後不能再改自評。')) return;
+        stage='sent'; mode='sup';
+      } else { stage='self'; mode='self'; }
+    }else{
+      mode='sup';
+      if(action==='save'){
+        stage=(formCurStage==='done'||formCurStage==='sent')?formCurStage:'reviewed';
+      }else{
+        if(!hasSupScores()){ toast('主管評核分數還沒填'); setStage(2); return; }
+        if(!sigData('sig2')){ toast('請先在「單位主管（護理長）」欄簽名'); return; }
+        const miss=[]; if(!hasSelfScores()) miss.push('員工未自評'); if(!sigData('sig1')) miss.push('受考人未簽名');
+        const head = action==='done'
+          ? `確定「${who}」評核完成？\n完成後直接列入排名，不需督導簽。`
+          : `確定把「${who}」送督導複核？\n督導簽完後才算完成（送出後即可列入排名）。`;
+        if(!confirm(head+(miss.length?`\n\n提醒：${miss.join('、')}（仍可送出）`:''))) return;
+        stage = action==='done'?'done':'sent';
+      }
+    }
+  }else{ stage='self'; mode='self'; }               // 員工自評
+  const d=collectForm();
   if(!LIVE){ toast('（示範）已模擬儲存'); return; }
+  const btns=['formSave','formDone','formSend'].map(id=>$(id)); btns.forEach(b=>b&&(b.disabled=true));
   api({action:'saveForm', name:formPerson.name, role:formPerson.role, slotId:formSlot,
-       stage:stage, mode:mode, pass:adminPass, score:score,
+       stage:stage, mode:mode, pass:adminPass, score:d.score,
        scores:d.scores, feedback:d.feedback, sig1:d.sig1, sig2:d.sig2, sig3:d.sig3})
-    .then(r=>{ if(r&&r.ok){ formDirty=false;
-                 toast(stage==='self'?'已暫存，待會談':stage==='reviewed'?'評核已暫存':stage==='sent'?'已送督導':'已儲存（完成）');
-                 if(adminMode) fetchFormsList();
-               } else if(r&&r.reason==='denied') toast('此操作需要對應權限密碼');
-               else toast('儲存失敗，請再試一次'); })
-    .catch(()=>toast('連線失敗，請再試一次'));
+    .then(r=>{
+      if(r&&r.ok){ formDirty=false; formCurStage=stage;
+        toast(stage==='self'?'自評已儲存':stage==='reviewed'?'評核已暫存（尚未完成）':stage==='sent'?'已送督導複核':'已完成 ✓ 已列入排名');
+        if(!formAsAdmin){ myFormStage=stage; render(); }   // 員工畫面立即更新按鈕文字
+        if(adminMode) fetchFormsList();
+      } else if(r&&r.reason==='locked'){ toast('此表已進入主管評核，自評不能再修改'); }
+      else if(r&&r.reason==='denied'){ toast('此操作需要對應權限密碼'); }
+      else toast('儲存失敗，請再試一次');
+    })
+    .catch(()=>toast('連線失敗，請再試一次'))
+    .finally(()=>updateFormButtons());
 }
 
 /* ---------- 渲染 ---------- */
@@ -1094,37 +1385,72 @@ function buildUserSelect(){
     }); sel.appendChild(og);
   });
 }
-function render(){
-  $('roleLine').innerHTML = currentUser ? `職類：<b>${roleLabel(currentUser.role)}</b>` : '';
-  $('userEmail').style.display = currentUser ? 'block' : 'none';
-
+/* ---------- 首頁封面 / 畫面切換 ---------- */
+const DEFAULT_NOTES='1. 先到「填寫自評」選自己的名字，填分數並在①簽名後按「儲存自評」。\n2. 到「預約會談時段」選一格與護理長會談（也可以先約再填）。\n3. 會談後由護理長評核；護理長按「評核完成」或「送督導複核」後，自評就不能再改。\n4. 有問題請找護理長。';
+function renderCover(){
+  const rd=SETTINGS.round||'本季考核';
+  $('coverRound').textContent=rd;
+  $('coverPeriod').textContent=SETTINGS.period||'';
+  $('coverNotes').textContent=SETTINGS.notes||DEFAULT_NOTES;
+  $('hdrRound').textContent=(SETTINGS.round?SETTINGS.round+'　':'');
+}
+function showView(v){
+  view=v;
+  const isCover=v==='cover';
+  $('cover').style.display=isCover?'block':'none';
+  $('mainView').style.display=isCover?'none':'block';
+  $('homeBtn').style.display=(isCover||v==='admin')?'none':'block';
+  $('userPanel').style.display=(v==='admin')?'none':'block';
+  $('board').style.display=(v==='self')?'none':'block';
+  document.querySelector('footer').style.display=(v==='book'||v==='admin')?'block':'none';
+  $('userPanelLabel').textContent = v==='self' ? '請選擇您的姓名，開始填寫自評' : '請選擇您的姓名，再點下方時段預約';
+  render(); window.scrollTo(0,0);
+}
+function renderStatus(){
   const st=$('status'), stx=$('statusText'), act=$('actions');
   st.className='status'; st.querySelectorAll('button').forEach(b=>b.remove());
-  const mine=myBooking();
   act.className='actions'; act.innerHTML='';
-  if(!currentUser){ st.classList.add('empty'); stx.textContent='尚未選擇姓名'; }
-  else if(!mine){ st.classList.add('none'); stx.textContent='您尚未預約，請點選下方時段';
-    const g=document.createElement('button'); g.className='go-btn'; g.textContent='免預約·直接填表';
-    g.onclick=()=>{ if(empFormLocked()){ toast('考核已進入主管程序，無法開啟'); return; }
-      openForm('walkin_'+new Date().toISOString().slice(0,10), currentUser, false); };
-    st.appendChild(g); }
-  else{
-    st.classList.add('booked'); stx.innerHTML='您的時段：<b>'+labelOf(mine)+'</b>';
-    const c=document.createElement('button'); c.className='mini-cancel'; c.textContent='取消';
-    c.onclick=()=>askCancel(mine); st.appendChild(c);
-    // 完成後的三顆按鈕
+  $('userEmail').style.display = (currentUser && view==='book') ? 'block' : 'none';
+  const mine=myBooking();
+  if(!currentUser){ st.classList.add('empty'); stx.textContent='尚未選擇姓名'; return; }
+  if(view==='self'){
+    if(empFormLocked()){
+      st.classList.add('booked');
+      stx.innerHTML=myFormStage==='done'?'您的考核已<b>完成</b>，自評不能再修改':'您的考核已進入<b>主管評核</b>，自評不能再修改';
+      return;
+    }
+    st.classList.add(mine?'booked':'none');
+    stx.innerHTML = mine ? '會談時段：<b>'+labelOf(mine)+'</b>'
+      : (myFormStage==='self' ? '自評已存，<b>尚未預約</b>會談時間（可之後再約）' : '尚未預約會談時間（可之後再約）');
     act.className='actions show';
-    act.innerHTML=`
-      <a class="act-btn" href="${gcalUrl(mine)}" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>加入 Google 行事曆</a>
-      <button class="act-btn" id="icsBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>下載 .ics</button>
-      <button class="act-btn" id="formBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>考核單</button>`;
-    $('icsBtn').onclick=()=>downloadICS(mine);
-    $('formBtn').onclick=()=>openForm(mine);
+    act.innerHTML=`<button class="act-btn primary" id="selfBtn">${myFormStage==='self'?'繼續填寫自評':'開始填寫自評'}</button>`
+      + (mine?'':`<button class="act-btn" id="toBook">預約會談時段</button>`);
+    $('selfBtn').onclick=()=>openForm(mine||('self_'+todayISO()), currentUser, false);
+    if($('toBook')) $('toBook').onclick=()=>showView('book');
+    return;
   }
+  // 預約畫面
+  if(!mine){ st.classList.add('none'); stx.textContent='您尚未預約，請點選下方時段';
+    const g=document.createElement('button'); g.className='go-btn'; g.textContent='先填自評';
+    g.onclick=()=>showView('self'); st.appendChild(g); return; }
+  st.classList.add('booked'); stx.innerHTML='您的時段：<b>'+labelOf(mine)+'</b>';
+  const c=document.createElement('button'); c.className='mini-cancel'; c.textContent='取消';
+  c.onclick=()=>askCancel(mine); st.appendChild(c);
+  act.className='actions show';
+  act.innerHTML=`
+    <a class="act-btn" href="${gcalUrl(mine)}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>加入 Google 行事曆</a>
+    <button class="act-btn" id="icsBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>下載 .ics</button>
+    <button class="act-btn" id="formBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg>填寫自評</button>`;
+  $('icsBtn').onclick=()=>downloadICS(mine);
+  $('formBtn').onclick=()=>{ if(empFormLocked()){ toast('考核已進入主管評核，自評不能再修改'); return; } openForm(mine, currentUser, false); };
+}
 
+function render(){
+  $('roleLine').innerHTML = currentUser ? `職類：<b>${roleLabel(currentUser.role)}</b>` : '';
+  renderStatus();
   renderAdmin();
 
   const board=$('board'); board.innerHTML='';
@@ -1163,74 +1489,160 @@ function render(){
 }
 
 let formFilter='all', formSearch='';
+let listRound='', histList=[];   // 考核表清單目前看的季別（''＝本季）
 async function fetchFormsList(){
   try{ const r=await api({action:'listForms',pass:adminPass});
-    if(r&&r.ok){ formsList=r.list||[]; renderAdmin(); renderFormsList(); if(adminLevel==='admin') renderZoneBox(); } }catch(e){}
+    if(r&&r.ok){ formsList=r.list||[]; renderAdmin(); renderFormsList(); if(adminLevel==='admin'){ renderZoneBox(); renderRoundBox(); } } }catch(e){}
 }
+function formOf(name){ return formsList.find(f=>f.name===name); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
+
+/* ---------- 成績分區：總分 → 臨床業務分 → 完全同分同區 ---------- */
+// 可排名＝護理長已「評核完成」或「送督導複核」（不必等督導簽、不必等員工自評）
 function zoneEligible(group){
-  // 已定案(送督導以上)且有分數
   const roles=GROUPS[group];
   return formsList.filter(f=>roles.indexOf(f.role)>=0 && (f.stage==='sent'||f.stage==='done')
-    && f.score!==''&&f.score!=null&&!isNaN(+f.score))
-    .map(f=>({name:f.name,role:f.role,score:+f.score}))
-    .sort((a,b)=>b.score-a.score);
+      && f.score!==''&&f.score!=null&&!isNaN(+f.score))
+    .map(f=>({name:f.name,role:f.role,score:+f.score,sub:(f.sub===''||f.sub==null||isNaN(+f.sub))?null:+f.sub,stage:f.stage}))
+    .sort(rankCmp);
+}
+function rankCmp(a,b){ return (b.score-a.score) || ((b.sub==null?-1:b.sub)-(a.sub==null?-1:a.sub)) || (a.name<b.name?-1:1); }
+function sameRank(a,b){ return !!(a&&b&&a.score===b.score&&a.sub===b.sub); }
+function rosterOfGroup(group){ return ROSTER.filter(p=>GROUPS[group].indexOf(p.role)>=0); }
+function expectOf(group){ return zoneExpectSet[group] ? zoneExpect[group] : rosterOfGroup(group).filter(p=>!isInactive(p.name)).length; }
+function pendingOf(group){
+  const ok=new Set(zoneEligible(group).map(x=>x.name));
+  return rosterOfGroup(group).filter(p=>!ok.has(p.name)&&!isInactive(p.name))
+    .map(p=>{ const f=formOf(p.name); return {name:p.name, label:f?stageLabel(f.stage):'未填'}; });
 }
 function zoneSuggest(group, n){
   const r=ZONE_RATIO[group];
   if(r){ const a=Math.round(n*r[0]/100), b=Math.round(n*r[1]/100); return [a,b,Math.max(0,n-a-b),0]; }
-  return zoneCounts[group].slice();
+  return zoneCounts[group].map(x=>x==null?0:x);
 }
+const ZN=['一區','二區','三區','四區'];
 function computeZones(group){
-  const list=zoneEligible(group); const c=zoneCounts[group];
-  zonePreview[group]={}; let i=0;
-  ['一區','二區','三區','四區'].forEach((z,zi)=>{ for(let k=0;k<(+c[zi]||0)&&i<list.length;k++){ zonePreview[group][list[i].name]=z; i++; } });
-  // 多出來的(沒填到的)歸最後一個有設定的區
-  while(i<list.length){ zonePreview[group][list[i].name]='三區'; i++; }
+  const list=zoneEligible(group), c=zoneCounts[group].map(x=>+x||0);
+  let lastZ=-1; c.forEach((x,i)=>{ if(x>0) lastZ=i; }); if(lastZ<0) lastZ=2;
+  const bounds=[]; let acc=0; c.forEach(x=>{ acc+=x; bounds.push(acc); });
+  zonePreview[group]={}; zoneNotes[group]=[];
+  list.forEach((p,i)=>{
+    let zi=bounds.findIndex(b=>i<b); if(zi<0||zi>lastZ) zi=lastZ;
+    const prev=list[i-1];
+    if(prev && sameRank(prev,p)){
+      const pz=ZN.indexOf(zonePreview[group][prev.name]);
+      if(pz!==zi) zoneNotes[group].push(`${prev.name}、${p.name}：總分 ${p.score}、臨床業務 ${p.sub==null?'—':p.sub} 完全相同 → 同列${ZN[pz]}`);
+      zi=pz;
+    }else if(prev && prev.score===p.score && bounds.indexOf(i)>=0){
+      zoneNotes[group].push(`第${i}、${i+1}名同為 ${p.score} 分 → 比臨床業務（${prev.sub==null?'—':prev.sub} ＞ ${p.sub==null?'—':p.sub}）`);
+    }
+    zonePreview[group][p.name]=ZN[zi];
+  });
   return list;
 }
+function zoneSummary(group){
+  const cnt={}; Object.values(zonePreview[group]||{}).forEach(z=>cnt[z]=(cnt[z]||0)+1);
+  return ZN.filter(z=>cnt[z]).map(z=>`${z} ${cnt[z]} 人`).join('、')||'（無）';
+}
 function renderZoneBox(){
-  const box=$('zoneBox');
+  const box=$('zoneBox'); if(!box) return;
   if(!(adminMode && adminLevel==='admin')){ box.style.display='none'; box.innerHTML=''; return; }
   box.style.display='block';
-  let h='<h4>成績分區（全部送督導後才能套用）</h4>';
+  let h='<h4>成績分區・排名送出</h4>';
+  h+='<div class="cfg-note" style="margin:0 0 4px">排名依「主管評核總分」→ 同分比「臨床業務」主管分 → 仍完全同分則同區。護理長按「評核完成」或「送督導複核」後就列入，不必等全部人完成。</div>';
   Object.keys(GROUPS).forEach(group=>{
-    const list=zoneEligible(group); const done=list.length; const expect=zoneExpect[group];
-    if(zoneCounts[group][0]==null) zoneCounts[group]=zoneSuggest(group,done);
-    const ready=done>=expect && done>0;
-    h+=`<div style="margin:10px 0 4px;font-weight:700">${group}</div>`;
-    h+=`<div class="cfg-note">已定案 <b style="color:${ready?'var(--teal-dark)':'#C2741A'}">${done}</b> 人　應評 <input type="number" class="zexp" data-g="${group}" value="${expect}" style="width:54px;padding:3px;border:1px solid var(--hair);border-radius:6px;text-align:center"> 人　${ready?'✅ 可套用':'⚠ 尚缺 '+(expect-done)+' 人，未完成不可套用'}</div>`;
-    h+=`<div class="zrow">`+['一區','二區','三區','四區'].map((z,zi)=>
-      `<label>${z} <input type="number" class="zc" data-g="${group}" data-i="${zi}" value="${zoneCounts[group][zi]||0}" style="width:48px;padding:3px;border:1px solid var(--hair);border-radius:6px;text-align:center"></label>`).join('')+`</div>`;
+    const list=zoneEligible(group), done=list.length, expect=expectOf(group), pend=pendingOf(group);
+    if(zoneCounts[group][0]==null && done) zoneCounts[group]=zoneSuggest(group,done);
+    const c=zoneCounts[group].map(x=>+x||0);
+    h+=`<div style="margin:14px 0 4px;font-weight:700">${group}</div>`;
+    h+=`<div class="cfg-note">可排名 <b style="color:var(--teal-dark)">${done}</b> 人　應評 <input type="number" class="zexp" data-g="${group}" value="${expect}" style="width:54px;padding:3px;border:1px solid var(--hair);border-radius:6px;text-align:center"> 人${Object.keys(STAFF).length?'（已扣帳號中心停用者）':''}</div>`;
+    if(pend.length) h+=`<div class="warnbox">尚未完成 ${pend.length} 人：${pend.map(p=>`${esc(p.name)}（${p.label}）`).join('、')}<br>可先套用；之後補完成的人，再按一次「套用」就會重新排。</div>`;
+    else if(done) h+='<div class="okbox">應評人員都已完成。</div>';
+    h+=`<div class="zrow">`+ZN.map((z,zi)=>
+      `<label>${z} <input type="number" class="zc" data-g="${group}" data-i="${zi}" value="${c[zi]}" style="width:48px;padding:3px;border:1px solid var(--hair);border-radius:6px;text-align:center"></label>`).join('')
+      +`<button class="addbtn zsug" data-g="${group}" style="font-size:12px;padding:4px 9px">${ZONE_RATIO[group]?'依 10/30/60 重算':'重設'}</button></div>`;
+    h+=`<div id="zsum_${group}"></div>`;
     h+=`<div class="zfoot"><button class="addbtn zprev" data-g="${group}">預覽排名</button>
-      <button class="cfg-save zapply" data-g="${group}" ${ready?'':'disabled'} style="opacity:${ready?1:.5}">套用分區→寫回區域</button></div>`;
+      <button class="cfg-save zapply" data-g="${group}" ${done?'':'disabled'} style="opacity:${done?1:.5}">套用分區→寫回區域</button></div>`;
+    h+=`<div class="zfoot"><button class="addbtn zcopy" data-g="${group}" style="font-size:12px">複製排名表（含員編）</button>
+      <button class="addbtn zcsv" data-g="${group}" style="font-size:12px">下載 Excel 用 CSV</button></div>`;
     h+=`<div class="zlist" id="zlist_${group}"></div>`;
   });
   box.innerHTML=h;
-  box.querySelectorAll('.zexp').forEach(i=>i.onchange=()=>{ zoneExpect[i.dataset.g]=+i.value||0; renderZoneBox(); });
-  box.querySelectorAll('.zc').forEach(i=>i.onchange=()=>{ zoneCounts[i.dataset.g][+i.dataset.i]=+i.value||0; });
+  Object.keys(GROUPS).forEach(updateZoneSum);
+  box.querySelectorAll('.zexp').forEach(i=>i.onchange=()=>{ zoneExpect[i.dataset.g]=+i.value||0; zoneExpectSet[i.dataset.g]=true; renderZoneBox(); });
+  box.querySelectorAll('.zc').forEach(i=>i.onchange=()=>{ zoneCounts[i.dataset.g][+i.dataset.i]=+i.value||0; updateZoneSum(i.dataset.g);
+    if($('zlist_'+i.dataset.g).innerHTML) previewZone(i.dataset.g); });
+  box.querySelectorAll('.zsug').forEach(b=>b.onclick=()=>{ const g=b.dataset.g;
+    zoneCounts[g]=ZONE_RATIO[g]?zoneSuggest(g,zoneEligible(g).length):[1,2,5,0]; renderZoneBox(); });
   box.querySelectorAll('.zprev').forEach(b=>b.onclick=()=>previewZone(b.dataset.g));
   box.querySelectorAll('.zapply').forEach(b=>b.onclick=()=>applyZone(b.dataset.g));
+  box.querySelectorAll('.zcopy').forEach(b=>b.onclick=()=>exportRank(b.dataset.g,'copy'));
+  box.querySelectorAll('.zcsv').forEach(b=>b.onclick=()=>exportRank(b.dataset.g,'csv'));
   applyCollapse('zoneBox');
+}
+function updateZoneSum(group){
+  const el=$('zsum_'+group); if(!el) return;
+  const done=zoneEligible(group).length, sum=zoneCounts[group].reduce((a,x)=>a+(+x||0),0);
+  el.innerHTML=(done&&sum!==done)?`<div class="warnbox">各區合計 ${sum} 人，可排名 ${done} 人${sum<done?'：多出的人放在最後一個有設定的區':'：最後一區會少於設定'}。</div>`:'';
 }
 function previewZone(group){
   const list=computeZones(group);
-  let h='<table class="zt"><tr><th>#</th><th>姓名</th><th>分數</th><th>區域</th></tr>';
-  list.forEach((p,idx)=>{ h+=`<tr><td>${idx+1}</td><td>${p.name}</td><td>${p.score}</td><td>${zonePreview[group][p.name]||''}</td></tr>`; });
+  if(!list.length){ $('zlist_'+group).innerHTML='<div class="cfg-note">還沒有可排名的人（護理長按「評核完成」或「送督導複核」後才會列入）。</div>'; return; }
+  const tieNames=new Set(); list.forEach((p,i)=>{ if(sameRank(list[i-1],p)||sameRank(p,list[i+1])) tieNames.add(p.name); });
+  let h='<table class="zt"><tr><th>#</th><th>員編</th><th>姓名</th><th>總分</th><th>臨床</th><th>區域</th></tr>';
+  list.forEach((p,idx)=>{ h+=`<tr class="${tieNames.has(p.name)?'tie':''}"><td>${idx+1}</td><td>${empId(p.name)||'—'}</td><td class="l">${esc(p.name)}${p.stage==='sent'?' <span style="color:#C2741A;font-size:10.5px">待督導</span>':''}</td><td>${p.score}</td><td>${p.sub==null?'—':p.sub}</td><td>${zonePreview[group][p.name]||''}</td></tr>`; });
   h+='</table>';
-  document.getElementById('zlist_'+group).innerHTML=h;
+  h+=`<div class="cfg-note">實際分區：${zoneSummary(group)}</div>`;
+  if(zoneNotes[group].length) h+=`<div class="warnbox">同分處理：<br>${zoneNotes[group].map(esc).join('<br>')}</div>`;
+  if(!Object.keys(STAFF).length) h+=`<div class="cfg-note">${staffError?esc(staffError):'員編讀取中…'}</div>`;
+  $('zlist_'+group).innerHTML=h;
 }
 function applyZone(group){
-  const done=zoneEligible(group).length;
-  if(done<zoneExpect[group]){ toast('尚未全部定案，不可套用'); return; }
-  computeZones(group);
-  const zones=Object.keys(zonePreview[group]).map(name=>({name, zone:zonePreview[group][name]}));
-  if(!confirm(group+'：將依排名把 '+zones.length+' 人的區域寫回考核表，確定？')) return;
+  const list=computeZones(group);
+  if(!list.length){ toast('還沒有可排名的人'); return; }
+  const zones=list.map(p=>({name:p.name, zone:zonePreview[group][p.name]}));
+  const inList=new Set(list.map(p=>p.name));
+  formsList.filter(f=>GROUPS[group].indexOf(f.role)>=0 && f.zone && !inList.has(f.name))
+    .forEach(f=>zones.push({name:f.name, zone:''}));          // 已不在排名內的人，清掉舊區域
+  const pend=pendingOf(group);
+  let msg=`${group}：將把 ${list.length} 人的區域寫回考核表\n${zoneSummary(group)}`;
+  if(pend.length) msg+=`\n\n尚未完成 ${pend.length} 人這次不分區：${pend.map(p=>p.name).join('、')}`;
+  if(zoneNotes[group].length) msg+=`\n\n同分處理：\n${zoneNotes[group].join('\n')}`;
+  if(!confirm(msg+'\n\n確定套用？')) return;
   api({action:'setZones', pass:adminPass, zones}).then(r=>{
-    if(r&&r.ok){ toast(group+' 分區完成，已寫回 '+r.n+' 人'); fetchFormsList(); }
+    if(r&&r.ok){ toast(group+' 分區完成，已寫回 '+list.length+' 人'); fetchFormsList(); previewZone(group); }
     else toast('套用失敗（需護理長密碼）');
   }).catch(()=>toast('連線失敗'));
 }
-const collapseState={adminBox:true, zoneBox:true, cfgBox:true, formsBox:false, walkinBox:false};
+function exportRank(group, how){
+  const list=computeZones(group);
+  if(!list.length){ toast('還沒有可排名的人'); return; }
+  const head=['名次','員編','姓名','職類','主管評核總分','臨床業務','區域','狀態'];
+  const rows=list.map((p,i)=>[i+1, empId(p.name), p.name, roleLabel(p.role), p.score, p.sub==null?'':p.sub, zonePreview[group][p.name]||'', stageLabel(p.stage)]);
+  const title=(SETTINGS.round||'')+' '+group+' 排名';
+  if(how==='copy'){
+    const tsv=[head].concat(rows).map(r=>r.join('\t')).join('\n');
+    const done=()=>toast('已複製 '+rows.length+' 人，可直接貼到 Excel');
+    if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(tsv).then(done).catch(()=>fallbackCopy(tsv,done));
+    else fallbackCopy(tsv,done);
+  }else{
+    const q=v=>{ const s=String(v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+    // 員編加 =""，Excel 開啟時前面的 0 才不會被吃掉
+    const csv=[head].concat(rows.map(r=>r.map((v,j)=>j===1&&v?'="'+v+'"':q(v)))).map(r=>r.join(',')).join('\r\n');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+    a.download=title.trim().replace(/\s+/g,'_')+'.csv'; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+  }
+}
+function fallbackCopy(text,done){
+  const ta=document.createElement('textarea'); ta.value=text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){ toast('複製失敗，請改用下載 CSV'); }
+  ta.remove();
+}
+
+const collapseState={adminBox:true, zoneBox:false, cfgBox:true, formsBox:false, walkinBox:true};   // roundBox：還沒設季別時自動展開
 function applyCollapse(boxId){
   const box=$(boxId); if(!box) return;
   const h=box.querySelector(':scope > h4'); if(!h) return;
@@ -1245,44 +1657,77 @@ function reflectCollapse(boxId){
   let arr=h.querySelector('.arr'); if(!arr){ arr=document.createElement('span'); arr.className='arr'; h.appendChild(arr); }
   arr.textContent = collapsed ? '▸ 展開' : '▾ 收合';
 }
+
+/* ---------- 考核表清單 ---------- */
+function stageLabel(st){ return ({none:'未填',self:'待評核',reviewed:'評核中',sent:'待督導複核',done:'已完成'})[st]||'未填'; }
 function renderFormsList(){
   const box=$('formsBox'); if(!box) return;
   if(!(adminMode && (adminLevel==='admin'||adminLevel==='super'))){ box.style.display='none'; box.innerHTML=''; return; }
   box.style.display='block';
-  const cnt={all:formsList.length, self:0, reviewed:0, sent:0, done:0};
-  formsList.forEach(f=>{ if(cnt[f.stage]!=null) cnt[f.stage]++; });
-  const FILTERS=[['all','全部'],['self','待評核'],['reviewed','評核中'],['sent','待督導簽'],['done','已完成']];
-  let h='<h4>考核表（點名字開啟簽核）</h4>';
+  const isSup=adminLevel==='super', hist=!!listRound;
+  if(hist && ROUNDS.indexOf(listRound)<0){ listRound=''; return renderFormsList(); }
+  let items=(hist?histList:formsList).map(f=>({name:f.name, role:f.role, stage:f.stage||'none', slotId:f.slotId, score:f.score, zone:f.zone}));
+  if(!isSup && !hist){                                 // 護理長本季：名單上還沒有表的人也列出（可直接開表給分）
+    const has=new Set(items.map(x=>x.name));
+    ROSTER.forEach(p=>{ if(!has.has(p.name) && !isInactive(p.name)) items.push({name:p.name, role:p.role, stage:'none', slotId:''}); });
+  }
+  if(isSup) items=items.filter(x=>x.stage==='sent'||x.stage==='done');
+  const FILTERS = hist ? (isSup?[['all','全部'],['done','已完成'],['sent','待督導複核']]
+                                :[['all','全部'],['done','已完成'],['sent','待督導複核'],['reviewed','評核中'],['self','待評核']])
+    : isSup ? [['sent','待督導複核'],['done','已完成']]
+    : [['all','全部'],['none','未填'],['self','待評核'],['reviewed','評核中'],['sent','待督導複核'],['done','已完成']];
+  if(!FILTERS.some(f=>f[0]===formFilter)) formFilter=FILTERS[0][0];
+  const cnt={all:items.length, none:0, self:0, reviewed:0, sent:0, done:0};
+  items.forEach(f=>{ if(cnt[f.stage]!=null) cnt[f.stage]++; });
+  let h=`<h4>${hist?'考核表查詢・'+esc(listRound):isSup?'督導複核清單':'考核表（點名字開表）'}</h4>`;
+  if(ROUNDS.length) h+=`<div class="round-row">季別<select id="fRound" style="flex:1"><option value="">本季${SETTINGS.round?'（'+esc(SETTINGS.round)+'）':''}</option>${ROUNDS.slice().reverse().map(r=>`<option value="${esc(r)}" ${r===listRound?'selected':''}>${esc(r)}（已封存）</option>`).join('')}</select></div>`;
+  h+= hist ? '<div class="flow-legend">已封存的季別：唯讀，點名字可開啟、列印。</div>'
+    : isSup ? '<div class="flow-legend">護理長送來「待督導複核」的表：在督導欄簽名 →「複核完成」。</div>'
+    : '<div class="flow-legend"><span class="st">未填</span>→<span class="st">待評核</span>員工已自評→<span class="st">評核中</span>護理長暫存→<span class="st" style="background:#E3F4F1;color:var(--teal-dark)">已完成</span>　或　→<span class="st" style="background:#FAF1E4;color:#C2741A">待督導複核</span>→已完成</div>';
   h+='<div class="ffilter">'+FILTERS.map(([k,lab])=>`<button class="fbtn ${formFilter===k?'on':''}" data-f="${k}">${lab} ${cnt[k]||0}</button>`).join('')+'</div>';
-  h+='<input class="fsearch" id="fSearch" placeholder="搜尋姓名…" value="'+String(formSearch).replace(/"/g,'&quot;')+'">';
+  h+='<input class="fsearch" id="fSearch" placeholder="搜尋姓名或員編…" value="'+esc(formSearch)+'">';
   const order={}; ROLE_ORDER.forEach((r,i)=>order[r]=i);
-  const sorted=[...formsList].sort((a,b)=>(order[a.role]-order[b.role])||(a.name<b.name?-1:1));
+  items.sort((a,b)=>(order[a.role]-order[b.role])||(a.name<b.name?-1:1));
   let li='';
-  sorted.forEach(f=>{ li+=`<div class="form-item" data-slot="${f.slotId}" data-name="${f.name}" data-role="${f.role}" data-stage="${f.stage}">
-      <span><b>${f.name}</b> <span style="color:var(--muted)">${roleLabel(f.role)}</span></span>
-      <span class="fstage ${f.stage}">${stageLabel(f.stage)}</span></div>`; });
-  h+='<div id="fListInner">'+(formsList.length?li:'<div class="cfg-note">目前尚無已存的考核表。</div>')+'</div>';
+  items.forEach(f=>{ const id=empId(f.name);
+    li+=`<div class="form-item" data-slot="${esc(f.slotId||'')}" data-name="${esc(f.name)}" data-role="${f.role}" data-stage="${f.stage}" data-id="${id}">
+      <span>${id?`<span class="empid">${id}</span>`:''}<b>${esc(f.name)}</b> <span style="color:var(--muted)">${roleLabel(f.role)}</span>${f.zone?` <span style="color:var(--teal-dark);font-size:11.5px">${f.zone}</span>`:''}</span>
+      <span class="fstage ${f.stage}">${stageLabel(f.stage)}${(f.stage==='sent'||f.stage==='done')&&f.score!==''&&f.score!=null?' '+f.score:''}</span></div>`; });
+  h+='<div id="fListInner">'+(items.length?li:`<div class="cfg-note">${hist?'這一季沒有資料。':'目前沒有需要處理的考核表。'}</div>`)+'</div>';
+  if(!isSup && !hist) h+='<div class="cfg-note">「未填」的人點名字就能直接開表給分、評核完成；不必等本人自評。</div>';
   box.innerHTML=h;
+  const fr=$('fRound'); if(fr) fr.onchange=()=>switchListRound(fr.value);
   box.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{ formFilter=b.dataset.f;
     box.querySelectorAll('.fbtn').forEach(x=>x.classList.toggle('on',x===b)); applyFormFilter(); });
   const si=$('fSearch'); if(si) si.oninput=()=>{ formSearch=si.value; applyFormFilter(); };
   box.querySelectorAll('.form-item').forEach(el=>el.onclick=()=>{
-    if(adminLevel==='super' && el.dataset.stage!=='sent'){ toast('此表尚未送督導，請待護理長評核並送出後再簽'); return; }
-    openForm(el.dataset.slot, {name:el.dataset.name, role:el.dataset.role}, true);
+    const st=el.dataset.stage, who={name:el.dataset.name, role:el.dataset.role};
+    if(hist){ openForm(el.dataset.slot||'self_', who, true, {round:listRound, readonly:true}); return; }
+    if(isSup && st!=='sent' && st!=='done'){ toast('此表尚未送督導複核'); return; }
+    openForm(el.dataset.slot||('self_'+todayISO()), who, true);
   });
   applyFormFilter();
   applyCollapse('formsBox');
 }
+async function switchListRound(r){
+  listRound=r||''; formFilter='all'; formSearch='';
+  if(!listRound){ histList=[]; renderFormsList(); return; }
+  histList=[]; renderFormsList();
+  const inner=$('fListInner'); if(inner) inner.innerHTML='<div class="cfg-note">載入中…</div>';
+  try{
+    const res=await api({action:'listForms',pass:adminPass,round:listRound});
+    if(res&&res.ok){ histList=res.list||[]; renderFormsList(); }
+    else{ if(inner) inner.innerHTML='<div class="cfg-note">讀取失敗'+(res&&res.reason==='unknown_action'?'（後端尚未更新）':'')+'</div>'; }
+  }catch(e){ if(inner) inner.innerHTML='<div class="cfg-note">連線失敗</div>'; }
+}
 function applyFormFilter(){
   const q=String(formSearch).trim();
-  let shown=0;
   document.querySelectorAll('#formsBox .form-item').forEach(el=>{
     const okF=(formFilter==='all'||el.dataset.stage===formFilter);
-    const okS=(!q||el.dataset.name.indexOf(q)>=0);
-    const show=okF&&okS; el.style.display=show?'':'none'; if(show) shown++;
+    const okS=(!q||el.dataset.name.indexOf(q)>=0||(el.dataset.id||'').indexOf(q)>=0);
+    el.style.display=(okF&&okS)?'':'none';
   });
 }
-function stageLabel(st){ return ({self:'待評核',reviewed:'評核中',sent:'待督導簽',done:'已完成'})[st]||'草稿'; }
 function renderAdmin(){
   const box=$('adminBox'); box.classList.toggle('show',adminMode);
   if(!adminMode || !adminBookings){ box.innerHTML=''; return; }
@@ -1300,21 +1745,22 @@ function renderAdmin(){
     if(list.length) pend+=`<div class="grp"><b>${roleLabel(r.role)}</b> <span>(${list.length})：${list.join('、')}</span></div>`;
   });
   pend+='</div>';
-  // 成績排名 / 送考核（依主管評核總分，標出各職類前5%）— 僅護理長
+  // 送考核（各職類前 5%）— 僅護理長；同分比臨床業務
   let rank='';
   if(adminLevel==='admin'){
-    rank='<div class="pending"><h4>成績排名 · 送考核（各職類前 5%）</h4>';
-    const scored=formsList.filter(f=>f.score!==''&&f.score!=null&&!isNaN(+f.score));
-    if(!scored.length) rank+='<div class="cfg-note">尚無已評分的考核表（需護理長評核並填總分）。</div>';
+    rank='<div class="pending"><h4>送考核（各職類前 5%）</h4>';
+    const scored=formsList.filter(f=>(f.stage==='sent'||f.stage==='done')&&f.score!==''&&f.score!=null&&!isNaN(+f.score))
+      .map(f=>Object.assign({},f,{score:+f.score,sub:(f.sub===''||f.sub==null)?null:+f.sub}));
+    if(!scored.length) rank+='<div class="cfg-note">尚無完成評核的考核表。</div>';
     ROLE_ORDER.forEach(role=>{
-      const grp=scored.filter(f=>f.role===role).sort((a,b)=>(+b.score)-(+a.score));
+      const grp=scored.filter(f=>f.role===role).sort(rankCmp);
       if(!grp.length) return;
       const topN=Math.max(1,Math.ceil(grp.length*0.05));
       rank+=`<div class="grp" style="margin-top:8px"><b>${roleLabel(role)}</b> <span>（${grp.length} 人，前 5% = ${topN} 位）</span></div>`;
       grp.forEach((f,idx)=>{
         const star=idx<topN;
-        rank+=`<div class="form-item" data-slot="${f.slotId}" data-name="${f.name}" data-role="${f.role}" data-stage="${f.stage}">
-          <span>${star?'★ ':''}${idx+1}. <b>${f.name}</b> <span style="color:var(--muted)">${f.score} 分</span></span>
+        rank+=`<div class="form-item" data-slot="${esc(f.slotId||'')}" data-name="${esc(f.name)}" data-role="${f.role}" data-stage="${f.stage}">
+          <span>${star?'★ ':''}${idx+1}. ${empId(f.name)?`<span class="empid">${empId(f.name)}</span>`:''}<b>${esc(f.name)}</b> <span style="color:var(--muted)">${f.score} 分</span></span>
           <span class="fstage ${star?'done':''}">${star?'送考核':'列印'}</span></div>`;
       });
     });
@@ -1322,20 +1768,18 @@ function renderAdmin(){
   }
   box.innerHTML=rows+pend+rank;
   applyCollapse('adminBox');
-  // 綁定點擊 → 開該人考核表
   box.querySelectorAll('.form-item').forEach(el=>el.onclick=()=>{
-    if(adminLevel==='super' && el.dataset.stage!=='sent'){
-      toast('此表尚未送督導，請待護理長評核並送出後再簽'); return;
-    }
-    openForm(el.dataset.slot, {name:el.dataset.name, role:el.dataset.role}, true);
+    openForm(el.dataset.slot||('self_'+todayISO()), {name:el.dataset.name, role:el.dataset.role}, true);
   });
 }
 
 function onSlot(id,takenByOther,isMine){
   // 管理檢視（護理長/小組長以上）：點已約格 → 開該人考核表接續評核
   if(adminMode && adminBookings){
-    if(adminBookings[id]){ openForm(id, adminBookings[id], true); }
-    else toast('此格尚無人預約');
+    const who=adminBookings[id];
+    if(!who){ toast('此格尚無人預約'); return; }
+    if(adminLevel==='view'){ toast(who.name+' 已預約此格'); return; }   // 小組長只看預約，不開考核表
+    openForm(id, who, true);
     return;
   }
   if(!currentUser){ toast('請先在上方選擇您的姓名'); return; }
@@ -1431,13 +1875,15 @@ function buildOfficialPrint(){
   </div>`;
 }
 $('formPrint').onclick=()=>{ buildOfficialPrint(); setTimeout(()=>window.print(),50); };
-$('formSave').onclick=()=>saveForm();
-$('formSend').onclick=()=>saveForm('sent');
+$('formSave').onclick=()=>saveForm('save');
+$('formDone').onclick=()=>saveForm('done');
+$('formSend').onclick=()=>saveForm('send');
 $('formOverlay').onclick=e=>{ /* 點背景不關閉，避免誤觸跳出 */ };
 function closeForm(){
   if(recog&&recOn){ try{recog.stop();}catch(e){} }
   if(formDirty && !confirm('尚有未儲存的內容，確定關閉？\n未按「儲存」的內容不會保留。')) return;
   $('formOverlay').classList.remove('show'); formDirty=false;
+  formReadonly=false; formRound=''; formAsAdmin=false;
 }
 /* 常用片語（可自行增減）：點一下塞進評語 */
 const PHRASES=[
@@ -1487,22 +1933,27 @@ function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
 
 $('userSelect').onchange=async e=>{ currentUser=ROSTER.find(p=>p.name===e.target.value)||null;
   myslot=null; if(currentUser) await refreshMine(); render(); };
-$('adminBtn').onclick=()=>{
-  if(adminMode){ // 結束檢視
-    adminMode=false; adminBookings=null; adminPass=''; adminLevel='';
-    $('cfgBox').style.display='none'; $('cfgBox').innerHTML='';
-    $('formsBox').style.display='none'; $('formsBox').innerHTML='';
-    $('zoneBox').style.display='none'; $('zoneBox').innerHTML='';
-    $('walkinBox').style.display='none'; $('walkinBox').innerHTML='';
-    $('adminBtn').classList.remove('on'); $('adminBtn').textContent='管理檢視'; render(); return;
-  }
-  if(LIVE){ const pw=prompt('請輸入密碼\n護理長 / 督導 / 小組長以上'); if(pw) fetchAdmin(pw,false); }
-  else{ adminMode=true; $('adminBtn').classList.add('on'); $('adminBtn').textContent='結束檢視'; render(); }
-};
+function enterAdmin(){
+  if(adminMode){ showView('admin'); return; }
+  if(LIVE){ const pw=prompt('主管專區：請輸入密碼\n護理長 / 督導 / 小組長以上'); if(pw) fetchAdmin(pw.trim(),false); }
+  else{ adminMode=true; adminLevel='admin'; adminBookings=adminBookings||{}; $('adminBtn').classList.add('on'); $('adminBtn').textContent='離開主管專區';
+    showView('admin'); buildCfgEditor(); renderFormsList(); renderZoneBox(); renderRoundBox(); }
+}
+function exitAdmin(){
+  adminMode=false; adminBookings=null; adminPass=''; adminLevel=''; STAFF={}; staffError=''; formFilter='all'; formSearch=''; formsList=[]; listRound=''; histList=[];
+  ['cfgBox','formsBox','zoneBox','walkinBox','roundBox'].forEach(id=>{ $(id).style.display='none'; $(id).innerHTML=''; });
+  $('adminBtn').classList.remove('on'); $('adminBtn').textContent='主管專區'; showView('cover');
+}
+$('adminBtn').onclick=()=>{ if(adminMode) exitAdmin(); else enterAdmin(); };
+$('homeBtn').onclick=()=>showView('cover');
+$('goSelf').onclick=()=>showView('self');
+$('goBook').onclick=()=>showView('book');
+$('goAdmin').onclick=enterAdmin;
 
-// 啟動：有設 API_URL 就連後端＋每5秒輪詢；否則顯示示範資料
+// 啟動：首頁封面；有設 API_URL 就連後端＋輪詢；否則顯示示範資料
+showView('cover');
 if(LIVE){ loadFromServer(); setInterval(pollBookings,10000); }
-else{ loadDemo(); buildUserSelect(); render(); }
+else{ loadDemo(); buildUserSelect(); renderCover(); render(); }
 </script>
 </body>
 </html>
