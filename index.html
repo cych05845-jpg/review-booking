@@ -276,7 +276,58 @@
   .round-row input{flex:1; min-width:120px;}
   .round-area{width:100%; min-height:74px; box-sizing:border-box; resize:vertical;}
   .sec-sep{border-top:1px dashed var(--hair); margin:12px 0 8px;}
-  #fListInner{max-height:440px; overflow:auto; -webkit-overflow-scrolling:touch;}   /* 長清單自己捲動，排名區不會被推到很下面 */
+  /* ===== 主管專區（行政紀錄簿風格） ===== */
+  #mainView.admin-mode{max-width:640px;}
+  .sec-hide{display:none !important;}
+  .adm-head{background:#123F3B; color:#fff; border-radius:16px; padding:16px 16px 14px; margin:16px 0 0;}
+  .adm-head.archive{background:#36424E;}
+  .adm-top{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:12px;}
+  .adm-title{font-size:19px; font-weight:800; letter-spacing:.5px;}
+  .adm-who{font-size:12.5px; color:rgba(255,255,255,.72);}
+  .rsw{display:flex; gap:6px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px;}
+  .rsw-b{flex:0 0 auto; min-width:132px; text-align:left; cursor:pointer; font:inherit; color:#fff;
+    background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.22); border-radius:11px; padding:8px 12px;}
+  .rsw-b b{display:block; font-size:15px; letter-spacing:.3px;}
+  .rsw-b small{display:flex; align-items:center; gap:6px; font-size:11.5px; color:rgba(255,255,255,.78); margin-top:1px;}
+  .rsw-b .tg{font-size:10.5px; padding:0 6px; border-radius:99px; background:rgba(255,255,255,.16);}
+  .rsw-b.on{background:#fff; color:#123F3B; border-color:#fff;}
+  .adm-head.archive .rsw-b.on{color:#36424E;}
+  .rsw-b.on small{color:#5E6B78;} .rsw-b.on .tg{background:#E3F4F1; color:#0B7468;}
+  .adm-head.archive .rsw-b.on .tg{background:#E7EBEF; color:#36424E;}
+  .rsw-b:focus-visible,.adm-tab:focus-visible{outline:2px solid #7FD3C7; outline-offset:2px;}
+  .adm-sum{background:#fff; border:1px solid #DCE3E8; border-top:none; border-radius:0 0 14px 14px; margin:-10px 0 0; padding:20px 16px 14px;}
+  .sum-h{display:flex; justify-content:space-between; align-items:baseline; font-size:13px; color:var(--muted); margin-bottom:8px;}
+  .sum-h b{font-size:15px; color:var(--ink);}
+  .sum-bar{display:flex; height:10px; border-radius:99px; overflow:hidden; background:#EDF0F3;}
+  .sum-bar span{display:block; height:100%;}
+  .sum-leg{display:grid; grid-template-columns:repeat(5,1fr); gap:4px; margin-top:10px;}
+  .sum-leg div{font-size:11.5px; color:var(--muted); line-height:1.3;}
+  .sum-leg b{display:block; font-size:17px; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .sum-leg i{display:inline-block; width:8px; height:8px; border-radius:2px; margin-right:4px; vertical-align:1px;}
+  .adm-notice{margin:12px 0 0;}
+  .adm-notice .warnbox{font-size:13px; padding:11px 12px;}
+  .adm-notice button{margin-top:8px;}
+  .adm-tabs{display:flex; gap:2px; border-bottom:1px solid #DCE3E8; margin:16px 0 14px; overflow-x:auto;}
+  .adm-tab{flex:0 0 auto; background:none; border:none; border-bottom:2.5px solid transparent; padding:9px 12px 8px;
+    font:inherit; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer;}
+  .adm-tab.on{color:var(--ink); border-bottom-color:#0B7468;}
+  #mainView.admin-mode .admin-box{border:1px solid #DCE3E8; border-radius:12px; margin:0 0 14px;}
+  #mainView.admin-mode .admin-box > h4{font-size:15px; color:var(--ink); letter-spacing:.2px; cursor:default; margin-bottom:10px;}
+  #mainView.admin-mode .admin-box > h4 .arr{display:none;}
+  /* 清單：帳簿式欄位 */
+  .ftools{display:flex; gap:6px; margin-bottom:8px;}
+  .ftools .fsearch{flex:1; margin:0;}
+  .ftools select{width:auto; padding:8px 30px 8px 10px; font-size:13px; border-radius:8px;}
+  .fhead,.frow{display:grid; grid-template-columns:50px minmax(0,1fr) 64px 88px; gap:8px; align-items:center;}
+  .fhead{font-size:11.5px; color:var(--muted); padding:0 4px 5px; border-bottom:1px solid #DCE3E8;}
+  .frow{padding:9px 4px; border-bottom:1px solid #EDF0F3; cursor:pointer; font-size:13.5px;}
+  .frow:hover{background:#F6F9FA;}
+  .frow:focus-visible{outline:2px solid var(--teal); outline-offset:-2px;}
+  .fr-id{font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums;}
+  .fr-name b{font-weight:600;} .fr-name small{display:block; font-size:11.5px; color:var(--muted);}
+  .fr-sc{text-align:right; font-variant-numeric:tabular-nums;} .fr-sc small{display:block; font-size:11px; color:var(--teal-dark);}
+  .frow .fstage{justify-self:end; text-align:center;}
+  #fListInner{max-height:520px; overflow:auto; -webkit-overflow-scrolling:touch;}   /* 長清單自己捲動，排名區不會被推到很下面 */
 
   .toast{position:fixed; left:50%; bottom:80px; transform:translateX(-50%) translateY(20px);
     background:#1F2A37; color:#fff; padding:11px 18px; border-radius:999px; font-size:13.5px;
@@ -360,10 +411,20 @@
     <div class="actions" id="actions"></div>
   </div>
 
+  <div id="adminShell" style="display:none">
+    <div class="adm-head" id="admHead">
+      <div class="adm-top"><div class="adm-title">主管專區</div><div class="adm-who" id="admWho"></div></div>
+      <div class="rsw" id="roundSwitch" role="tablist" aria-label="季別"></div>
+    </div>
+    <div class="adm-sum" id="admSum"></div>
+    <div class="adm-notice" id="admNotice"></div>
+    <nav class="adm-tabs" id="admTabs" role="tablist" aria-label="主管專區功能"></nav>
+  </div>
   <div class="admin-box" id="roundBox" style="display:none"></div>
   <div class="admin-box" id="adminBox"></div>
   <div class="admin-box" id="formsBox" style="display:none"></div>
   <div class="admin-box" id="zoneBox" style="display:none"></div>
+  <div class="admin-box" id="top5Box" style="display:none"></div>
   <div class="admin-box" id="walkinBox" style="display:none"></div>
   <div class="admin-box" id="cfgBox" style="display:none"></div>
   <div id="board"></div>
@@ -496,7 +557,7 @@ async function fetchStaff(refresh){
     if(r&&r.ok){ STAFF=r.staff||{}; staffError=r.error||''; }
     else if(r&&r.reason==='unknown_action'){ staffError='後端尚未更新（請貼上新版 Code.gs 並部署新版本）'; }
   }catch(e){ staffError='讀取帳號中心失敗'; }
-  renderFormsList(); renderZoneBox(); renderRoundBox(); renderAdmin();
+  renderAdminArea();
 }
 function empId(name){ const s=STAFF[name]; return s&&s.id?s.id:''; }
 function isInactive(name){ const s=STAFF[name]; return !!(s && s.active===false); }
@@ -614,11 +675,17 @@ async function clearAll(){
 
 /* ---------- 季別管理・名單比對（僅護理長） ---------- */
 const TITLE2ROLE={'護理長':'HN','副護理長':'AHN','小組長':'leader','護理師':'rn','半日職':'rn','技術員':'tech','助理員':'an','事務員':'clerk'};
+// 本院考核半年一次：第一季＝1–6月、第二季＝7–12月
+function periodOf(r){ return /第一季/.test(r||'')?'1–6月':/第二季/.test(r||'')?'7–12月':''; }
+function roundLabel(r){ const p=periodOf(r); return (r||'')+(p?'（'+p+'）':''); }
+function curRoundDefault(){ const d=new Date(); return d.getFullYear()+(d.getMonth()>=6?'第二季':'第一季'); }
+function prevRoundDefault(){ const d=new Date(), y=d.getFullYear(); return d.getMonth()>=6 ? y+'第一季' : (y-1)+'第二季'; }
 function nextRoundName(r){
-  const m=/^(\d{4})第([一二三四])季$/.exec(String(r||'').trim()); const N='一二三四';
+  const m=/^(\d{4})第([一二])季$/.exec(String(r||'').trim());
   if(!m) return '';
-  const i=N.indexOf(m[2]); return i<3 ? m[1]+'第'+N[i+1]+'季' : (+m[1]+1)+'第一季';
+  return m[2]==='一' ? m[1]+'第二季' : (+m[1]+1)+'第一季';
 }
+function currentRoundName(){ return SETTINGS.round||curRoundDefault(); }
 function rosterDiff(){
   if(!Object.keys(STAFF).length) return null;
   const inRoster=new Set(ROSTER.map(p=>p.name));
@@ -634,21 +701,20 @@ function renderRoundBox(){
   const box=$('roundBox'); if(!box) return;
   if(!(adminMode && adminLevel==='admin')){ box.style.display='none'; box.innerHTML=''; return; }
   box.style.display='block';
-  if(collapseState.roundBox===undefined) collapseState.roundBox=!!SETTINGS.round;
   const cur=SETTINGS.round;
   const nF=formsList.length, nB=Object.keys(adminBookings||{}).length;
-  const oldDef=cur||'2026第一季', newDef=cur?nextRoundName(cur):'2026第二季';
-  let h=`<h4>季別管理・名單比對</h4>`;
-  h+=`<div class="round-row">目前季別：<b>${cur?esc(cur):'未命名（目前資料為上一輪）'}</b>　考核表 ${nF} 份・預約 ${nB} 筆</div>`;
+  const oldDef=cur||prevRoundDefault(), newDef=cur?nextRoundName(cur):curRoundDefault();
+  let h=`<h4>本季期程與說明</h4>`;
+  h+=`<div class="round-row">目前季別：<b>${cur?esc(roundLabel(cur)):'尚未封存上一季'}</b>（考核表 ${nF} 份，預約 ${nB} 筆）</div>`;
   h+=`<div class="round-row"><input id="rdPeriod" placeholder="期程（首頁顯示），例：自評 12/24 前；會談 12/22–1/9" value="${esc(SETTINGS.period)}"></div>`;
   h+=`<textarea class="round-area" id="rdNotes" placeholder="首頁「本季期程與說明」（空白則顯示預設流程說明）">${esc(SETTINGS.notes)}</textarea>`;
   h+=`<div class="round-row"><button class="cfg-save" id="rdSave">儲存期程與說明</button></div>`;
-  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:13px">開新一輪</div>`;
+  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:14px">封存本季、開始下一季</div>`;
   h+=`<div class="round-row">封存名稱<input id="rdOld" value="${esc(oldDef)}">新季別<input id="rdNew" value="${esc(newDef)}"></div>`;
   h+=`<div class="round-row"><button class="cfg-clear" id="rdNewRound" style="flex:1">封存本季並開新一輪</button></div>`;
   h+=`<div class="cfg-note">目前的考核表和預約會另存成「forms_封存名稱」「bookings_封存名稱」兩個分頁，確認份數一致後才清空；考核名單、開放日期、簽名檔保留。第一次做之前，建議先在試算表「檔案 → 建立副本」備份。</div>`;
-  h+=`<div class="cfg-note">已封存的季別：在下方「考核表」清單上方的「季別」切換查詢（督導也看得到）。${ROUNDS.length?'目前有：'+ROUNDS.map(esc).join('、'):''}</div>`;
-  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:13px">名單比對（考核名單 vs 帳號中心）</div>`;
+  h+=`<div class="cfg-note">封存後的季別會出現在最上方的季別切換，護理長和督導都能點進去查詢、列印。${ROUNDS.length?'已封存：'+ROUNDS.map(r=>esc(roundLabel(r))).join('、'):''}</div>`;
+  h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:14px">名單比對（考核名單 vs 帳號中心）</div>`;
   const d=rosterDiff();
   if(!d) h+=`<div class="cfg-note">${staffError?esc(staffError):'讀取帳號中心中…'}</div>`;
   else{
@@ -664,7 +730,6 @@ function renderRoundBox(){
   box.innerHTML=h;
   $('rdSave').onclick=saveRoundSettings;
   $('rdNewRound').onclick=doNewRound;
-  applyCollapse('roundBox');
 }
 async function saveRoundSettings(){
   try{ const r=await api({action:'setSettings',pass:adminPass,period:$('rdPeriod').value,notes:$('rdNotes').value});
@@ -678,7 +743,7 @@ async function doNewRound(){
   if(oldN===newN){ toast('兩個名稱不能一樣'); return; }
   if(ROUNDS.indexOf(oldN)>=0){ toast('「'+oldN+'」已經封存過，請換名稱'); return; }
   const nF=formsList.length, nB=Object.keys(adminBookings||{}).length;
-  if(!confirm(`將把目前 ${nF} 份考核表、${nB} 筆預約封存為「${oldN}」，然後清空，開始「${newN}」。\n\n考核名單、開放日期、簽名檔保留；封存後可在「歷史季別」查看與列印。\n\n確定嗎？`)) return;
+  if(!confirm(`將把目前 ${nF} 份考核表、${nB} 筆預約封存為「${roundLabel(oldN)}」，然後清空，開始「${roundLabel(newN)}」。\n\n考核名單、開放日期、簽名檔保留；封存後可從最上方的季別切換查詢與列印。\n\n確定嗎？`)) return;
   const typed=prompt(`再次確認：請輸入新季別名稱「${newN}」`);
   if((typed||'').trim()!==newN){ toast('名稱不符，已取消（資料沒有變動）'); return; }
   try{
@@ -686,7 +751,7 @@ async function doNewRound(){
     if(r&&r.ok){
       toast(`已封存 ${r.archivedForms} 份考核表，開始「${r.round}」`);
       SETTINGS.round=r.round; listRound=''; histList=[]; zoneCounts={'護理師組':[null,null,null,null],'護佐行政組':[1,2,5,0]}; zoneExpectSet={}; zonePreview={};
-      await loadFromServer(); await fetchAdmin(adminPass,true); await fetchFormsList(); renderRoundBox(); renderZoneBox();
+      await loadFromServer(); await fetchAdmin(adminPass,true); adminSection='forms'; await fetchFormsList(); renderAdminArea();
     }else{
       toast(({exists:'這個封存名稱已存在，請換名稱',same:'兩個名稱不能一樣',denied:'需要護理長密碼',
               copy_mismatch:'封存份數不一致，已停止（資料沒有清空）',unknown_action:'後端尚未更新（請部署新版 Code.gs）'})[r&&r.reason]||'封存失敗，資料沒有清空');
@@ -1165,7 +1230,9 @@ function openForm(id, person, asAdmin, opts){
     const now=new Date();
     dateTxt=(now.getMonth()+1)+'/'+now.getDate()+' '+WD_TC[now.getDay()]+'（臨時 '+('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2)+'）';
   }else if(sid.indexOf('self_')===0){
-    dateTxt='尚未安排';
+    const now=new Date();
+    dateTxt=(asAdmin && adminLevel==='admin' && !formReadonly && person.role!=='HN')
+      ? (now.getMonth()+1)+'/'+now.getDate()+' '+WD_TC[now.getDay()]+'（今天會談）' : '尚未安排';
   }else{
     const lb=labelOf(sid).split('　'); dateTxt=lb[0]+'（'+(lb[1]||'').trim()+'）';
   }
@@ -1355,6 +1422,8 @@ function saveForm(action){
     }
   }else{ stage='self'; mode='self'; }               // 員工自評
   const d=collectForm();
+  // 沒預約、由護理長評核：會談日期記第一次評核存檔的那天
+  if(adminLevel==='admin' && formAsAdmin && mode==='sup' && !isHN && /^self_/.test(String(formSlot))) formSlot='walkin_'+todayISO();
   if(!LIVE){ toast('（示範）已模擬儲存'); return; }
   const btns=['formSave','formDone','formSend'].map(id=>$(id)); btns.forEach(b=>b&&(b.disabled=true));
   api({action:'saveForm', name:formPerson.name, role:formPerson.role, slotId:formSlot,
@@ -1388,11 +1457,10 @@ function buildUserSelect(){
 /* ---------- 首頁封面 / 畫面切換 ---------- */
 const DEFAULT_NOTES='1. 先到「填寫自評」選自己的名字，填分數並在①簽名後按「儲存自評」。\n2. 到「預約會談時段」選一格與護理長會談（也可以先約再填）。\n3. 會談後由護理長評核；護理長按「評核完成」或「送督導複核」後，自評就不能再改。\n4. 有問題請找護理長。';
 function renderCover(){
-  const rd=SETTINGS.round||'本季考核';
-  $('coverRound').textContent=rd;
+  $('coverRound').textContent=roundLabel(currentRoundName());
   $('coverPeriod').textContent=SETTINGS.period||'';
   $('coverNotes').textContent=SETTINGS.notes||DEFAULT_NOTES;
-  $('hdrRound').textContent=(SETTINGS.round?SETTINGS.round+'　':'');
+  $('hdrRound').textContent=currentRoundName()+'　';
 }
 function showView(v){
   view=v;
@@ -1401,10 +1469,12 @@ function showView(v){
   $('mainView').style.display=isCover?'none':'block';
   $('homeBtn').style.display=(isCover||v==='admin')?'none':'block';
   $('userPanel').style.display=(v==='admin')?'none':'block';
+  $('mainView').classList.toggle('admin-mode', v==='admin');
+  if(v!=='admin'){ $('adminShell').style.display='none'; $('board').classList.remove('sec-hide'); }
   $('board').style.display=(v==='self')?'none':'block';
   document.querySelector('footer').style.display=(v==='book'||v==='admin')?'block':'none';
   $('userPanelLabel').textContent = v==='self' ? '請選擇您的姓名，開始填寫自評' : '請選擇您的姓名，再點下方時段預約';
-  render(); window.scrollTo(0,0);
+  render(); if(v==='admin') renderAdminArea(); window.scrollTo(0,0);
 }
 function renderStatus(){
   const st=$('status'), stx=$('statusText'), act=$('actions');
@@ -1492,7 +1562,7 @@ let formFilter='all', formSearch='';
 let listRound='', histList=[];   // 考核表清單目前看的季別（''＝本季）
 async function fetchFormsList(){
   try{ const r=await api({action:'listForms',pass:adminPass});
-    if(r&&r.ok){ formsList=r.list||[]; renderAdmin(); renderFormsList(); if(adminLevel==='admin'){ renderZoneBox(); renderRoundBox(); } } }catch(e){}
+    if(r&&r.ok){ formsList=r.list||[]; renderAdminArea(); } }catch(e){}
 }
 function formOf(name){ return formsList.find(f=>f.name===name); }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]); }
@@ -1548,6 +1618,7 @@ function renderZoneBox(){
   const box=$('zoneBox'); if(!box) return;
   if(!(adminMode && adminLevel==='admin')){ box.style.display='none'; box.innerHTML=''; return; }
   box.style.display='block';
+  if(listRound){ renderArchivedRank(box); return; }
   let h='<h4>成績分區・排名送出</h4>';
   h+='<div class="cfg-note" style="margin:0 0 4px">排名依「主管評核總分」→ 同分比「臨床業務」主管分 → 仍完全同分則同區。護理長按「評核完成」或「送督導複核」後就列入，不必等全部人完成。</div>';
   Object.keys(GROUPS).forEach(group=>{
@@ -1579,7 +1650,34 @@ function renderZoneBox(){
   box.querySelectorAll('.zapply').forEach(b=>b.onclick=()=>applyZone(b.dataset.g));
   box.querySelectorAll('.zcopy').forEach(b=>b.onclick=()=>exportRank(b.dataset.g,'copy'));
   box.querySelectorAll('.zcsv').forEach(b=>b.onclick=()=>exportRank(b.dataset.g,'csv'));
-  applyCollapse('zoneBox');
+}
+function archRank(group){
+  return histList.filter(f=>GROUPS[group].indexOf(f.role)>=0&&f.score!==''&&f.score!=null&&!isNaN(+f.score))
+    .map(f=>({name:f.name,role:f.role,score:+f.score,sub:(f.sub===''||f.sub==null||isNaN(+f.sub))?null:+f.sub,zone:f.zone||'',stage:f.stage}))
+    .sort(rankCmp);
+}
+function renderArchivedRank(box){
+  let h=`<h4>${esc(roundLabel(listRound))} 成績排名</h4><div class="cfg-note" style="margin:0 0 4px">已封存，區域為當時寫回的結果；可複製或下載。</div>`;
+  Object.keys(GROUPS).forEach(group=>{
+    const L=archRank(group);
+    h+=`<div style="margin:14px 0 4px;font-weight:700">${group}（${L.length} 人）</div>`;
+    if(!L.length){ h+='<div class="cfg-note">沒有資料。</div>'; return; }
+    const cnt={}; L.forEach(p=>{ if(p.zone) cnt[p.zone]=(cnt[p.zone]||0)+1; });
+    h+=`<div class="cfg-note">${ZN.filter(z=>cnt[z]).map(z=>z+' '+cnt[z]+' 人').join('、')||'這一組當時沒有分區'}</div>`;
+    h+=`<div class="zfoot"><button class="addbtn acopy" data-g="${group}" style="font-size:12px">複製排名表（含員編）</button>
+      <button class="addbtn acsv" data-g="${group}" style="font-size:12px">下載 Excel 用 CSV</button></div>`;
+    h+='<table class="zt"><tr><th>#</th><th>員編</th><th>姓名</th><th>總分</th><th>臨床</th><th>區域</th></tr>'
+      +L.map((p,i)=>`<tr><td>${i+1}</td><td>${empId(p.name)||'—'}</td><td class="l">${esc(p.name)}</td><td>${p.score}</td><td>${p.sub==null?'—':p.sub}</td><td>${esc(p.zone)}</td></tr>`).join('')+'</table>';
+  });
+  box.innerHTML=h;
+  box.querySelectorAll('.acopy').forEach(b=>b.onclick=()=>exportArch(b.dataset.g,'copy'));
+  box.querySelectorAll('.acsv').forEach(b=>b.onclick=()=>exportArch(b.dataset.g,'csv'));
+}
+function exportArch(group,how){
+  const L=archRank(group);
+  if(!L.length){ toast('這一組沒有資料'); return; }
+  exportRows(roundLabel(listRound)+' '+group+' 排名',
+    L.map((p,i)=>[i+1, empId(p.name), p.name, roleLabel(p.role), p.score, p.sub==null?'':p.sub, p.zone, stageLabel(p.stage)]), how);
 }
 function updateZoneSum(group){
   const el=$('zsum_'+group); if(!el) return;
@@ -1618,9 +1716,11 @@ function applyZone(group){
 function exportRank(group, how){
   const list=computeZones(group);
   if(!list.length){ toast('還沒有可排名的人'); return; }
+  exportRows(roundLabel(currentRoundName())+' '+group+' 排名',
+    list.map((p,i)=>[i+1, empId(p.name), p.name, roleLabel(p.role), p.score, p.sub==null?'':p.sub, zonePreview[group][p.name]||'', stageLabel(p.stage)]), how);
+}
+function exportRows(title, rows, how){
   const head=['名次','員編','姓名','職類','主管評核總分','臨床業務','區域','狀態'];
-  const rows=list.map((p,i)=>[i+1, empId(p.name), p.name, roleLabel(p.role), p.score, p.sub==null?'':p.sub, zonePreview[group][p.name]||'', stageLabel(p.stage)]);
-  const title=(SETTINGS.round||'')+' '+group+' 排名';
   if(how==='copy'){
     const tsv=[head].concat(rows).map(r=>r.join('\t')).join('\n');
     const done=()=>toast('已複製 '+rows.length+' 人，可直接貼到 Excel');
@@ -1632,7 +1732,7 @@ function exportRank(group, how){
     const csv=[head].concat(rows.map(r=>r.map((v,j)=>j===1&&v?'="'+v+'"':q(v)))).map(r=>r.join(',')).join('\r\n');
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-    a.download=title.trim().replace(/\s+/g,'_')+'.csv'; a.click();
+    a.download=title.trim().replace(/[\s（）]+/g,'_').replace(/_+$/,'')+'.csv'; a.click();
     setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   }
 }
@@ -1642,97 +1742,160 @@ function fallbackCopy(text,done){
   ta.remove();
 }
 
-const collapseState={adminBox:true, zoneBox:false, cfgBox:true, formsBox:false, walkinBox:true};   // roundBox：還沒設季別時自動展開
-function applyCollapse(boxId){
-  const box=$(boxId); if(!box) return;
-  const h=box.querySelector(':scope > h4'); if(!h) return;
-  h.onclick=()=>{ collapseState[boxId]=!collapseState[boxId]; reflectCollapse(boxId); };
-  reflectCollapse(boxId);
+const collapseState={};
+// 主管專區不再收合：每個區塊直接顯示在自己的分頁裡
+function applyCollapse(boxId){ const box=$(boxId); if(box) box.classList.remove('collapsed'); }
+function reflectCollapse(boxId){ applyCollapse(boxId); }
+
+/* ---------- 主管專區：季別切換＋進度＋分頁 ---------- */
+let adminSection='forms';
+const SECTION_NAME={forms:'考核表', rank:'成績排名', book:'預約與開放日期', setup:'季別與名單'};
+function sectionsFor(){
+  if(adminLevel==='view') return ['book'];
+  if(adminLevel==='super') return ['forms'];
+  return listRound ? ['forms','rank'] : ['forms','rank','book','setup'];
 }
-function reflectCollapse(boxId){
-  const box=$(boxId); if(!box) return;
-  const h=box.querySelector(':scope > h4'); if(!h) return;
-  const collapsed=!!collapseState[boxId];
-  box.classList.toggle('collapsed', collapsed);
-  let arr=h.querySelector('.arr'); if(!arr){ arr=document.createElement('span'); arr.className='arr'; h.appendChild(arr); }
-  arr.textContent = collapsed ? '▸ 展開' : '▾ 收合';
+function renderAdminArea(){
+  if(!(adminMode && view==='admin')){ $('adminShell').style.display='none'; return; }
+  renderAdminShell(); renderFormsList(); renderZoneBox(); renderTop5(); renderRoundBox(); renderAdmin(); applySection();
+}
+function renderAdminShell(){
+  const sh=$('adminShell'); sh.style.display='block';
+  const hist=!!listRound;
+  $('admHead').classList.toggle('archive', hist);
+  $('admWho').textContent=({admin:'護理長',super:'督導',view:'小組長以上・預約檢視'})[adminLevel]||'';
+  // 季別切換：本季在最前，已封存依新到舊
+  const cur=currentRoundName();
+  const tabs=[{v:'', name:cur, tag:SETTINGS.round?'進行中':'尚未封存上一季'}]
+    .concat(adminLevel==='view'?[]:ROUNDS.slice().reverse().map(r=>({v:r, name:r, tag:'已封存'})));
+  $('roundSwitch').innerHTML=tabs.map(t=>`<button class="rsw-b ${t.v===listRound?'on':''}" role="tab" aria-selected="${t.v===listRound}" data-r="${esc(t.v)}"><b>${esc(t.name)}</b><small>${periodOf(t.name)}<span class="tg">${t.tag}</span></small></button>`).join('');
+  $('roundSwitch').querySelectorAll('.rsw-b').forEach(b=>b.onclick=()=>{ if(b.dataset.r!==listRound) switchListRound(b.dataset.r); });
+  renderAdminSummary();
+  // 還沒封存上一季時，提醒先封存（只給護理長）
+  const nt=$('admNotice');
+  if(adminLevel==='admin' && !SETTINGS.round && !hist){
+    nt.innerHTML=`<div class="warnbox">現在是 <b>${esc(roundLabel(curRoundDefault()))}</b>，系統裡目前仍是上一季的資料。請先到「季別與名單」把它封存為「${esc(prevRoundDefault())}」，第二季才會從空白開始，員工也才能填新的自評。<br><button class="addbtn" id="goSetup">前往封存</button></div>`;
+    $('goSetup').onclick=()=>{ adminSection='setup'; applySection(); window.scrollTo(0,$('roundBox').offsetTop-80); };
+  }else nt.innerHTML='';
+}
+function renderAdminSummary(){
+  const el=$('admSum');
+  if(adminLevel==='view'){ el.style.display='none'; return; }
+  el.style.display='block';
+  const hist=!!listRound, c={done:0,sent:0,reviewed:0,self:0,none:0};
+  let total=0;
+  if(hist){ histList.forEach(f=>{ const st=c[f.stage]!=null?f.stage:'none'; c[st]++; total++; }); }
+  else{
+    const map={}; formsList.forEach(f=>map[f.name]=f.stage);
+    ROSTER.filter(p=>!isInactive(p.name)).forEach(p=>{ const st=map[p.name]; c[c[st]!=null?st:'none']++; total++; });
+  }
+  const SEG=[['done','已完成','#0B7468'],['sent','待督導複核','#C98A2E'],['reviewed','評核中','#4B4FC4'],['self','待評核','#8FB9B3'],['none','未填','#D9A49E']];
+  const pct=n=>total?(n/total*100):0;
+  el.innerHTML=`<div class="sum-h"><b>${hist?'封存資料':'本季進度'}</b><span>已完成 ${c.done} / ${total}${hist?' 份':' 人'}</span></div>
+    <div class="sum-bar" aria-hidden="true">${SEG.map(([k,,col])=>c[k]?`<span style="width:${pct(c[k])}%;background:${col}"></span>`:'').join('')}</div>
+    <div class="sum-leg">${SEG.map(([k,lab,col])=>`<div><b>${c[k]}</b><i style="background:${col}"></i>${lab}</div>`).join('')}</div>`;
+}
+function applySection(){
+  const secs=sectionsFor(); if(secs.indexOf(adminSection)<0) adminSection=secs[0];
+  const tb=$('admTabs');
+  tb.innerHTML = secs.length>1 ? secs.map(k=>`<button class="adm-tab ${k===adminSection?'on':''}" role="tab" aria-selected="${k===adminSection}" data-s="${k}">${SECTION_NAME[k]}</button>`).join('') : '';
+  tb.style.display = secs.length>1 ? 'flex' : 'none';
+  tb.querySelectorAll('.adm-tab').forEach(b=>b.onclick=()=>{ adminSection=b.dataset.s; applySection(); });
+  const on={formsBox:'forms', zoneBox:'rank', top5Box:'rank', adminBox:'book', cfgBox:'book', roundBox:'setup'};
+  Object.keys(on).forEach(id=>{ const el=$(id); if(el) el.classList.toggle('sec-hide', on[id]!==adminSection); });
+  $('walkinBox').classList.add('sec-hide');                 // 未預約者改由「考核表 → 未填」直接開表
+  $('board').classList.toggle('sec-hide', adminSection!=='book');
+  document.querySelector('footer').style.display = adminSection==='book' ? 'block' : 'none';
 }
 
-/* ---------- 考核表清單 ---------- */
+/* ---------- 考核表清單（帳簿式） ---------- */
 function stageLabel(st){ return ({none:'未填',self:'待評核',reviewed:'評核中',sent:'待督導複核',done:'已完成'})[st]||'未填'; }
+let formRole='';
 function renderFormsList(){
   const box=$('formsBox'); if(!box) return;
   if(!(adminMode && (adminLevel==='admin'||adminLevel==='super'))){ box.style.display='none'; box.innerHTML=''; return; }
   box.style.display='block';
   const isSup=adminLevel==='super', hist=!!listRound;
-  if(hist && ROUNDS.indexOf(listRound)<0){ listRound=''; return renderFormsList(); }
-  let items=(hist?histList:formsList).map(f=>({name:f.name, role:f.role, stage:f.stage||'none', slotId:f.slotId, score:f.score, zone:f.zone}));
-  if(!isSup && !hist){                                 // 護理長本季：名單上還沒有表的人也列出（可直接開表給分）
+  if(hist && ROUNDS.indexOf(listRound)<0){ listRound=''; }
+  let items=(listRound?histList:formsList).map(f=>({name:f.name, role:f.role, stage:f.stage||'none', slotId:f.slotId, score:f.score, zone:f.zone}));
+  if(!isSup && !listRound){                            // 本季：名單上還沒有表的人也列出（可直接開表給分）
     const has=new Set(items.map(x=>x.name));
     ROSTER.forEach(p=>{ if(!has.has(p.name) && !isInactive(p.name)) items.push({name:p.name, role:p.role, stage:'none', slotId:''}); });
   }
   if(isSup) items=items.filter(x=>x.stage==='sent'||x.stage==='done');
-  const FILTERS = hist ? (isSup?[['all','全部'],['done','已完成'],['sent','待督導複核']]
-                                :[['all','全部'],['done','已完成'],['sent','待督導複核'],['reviewed','評核中'],['self','待評核']])
+  const FILTERS = listRound ? [['all','全部'],['done','已完成'],['sent','待督導複核'],['reviewed','評核中'],['self','待評核']]
     : isSup ? [['sent','待督導複核'],['done','已完成']]
     : [['all','全部'],['none','未填'],['self','待評核'],['reviewed','評核中'],['sent','待督導複核'],['done','已完成']];
   if(!FILTERS.some(f=>f[0]===formFilter)) formFilter=FILTERS[0][0];
   const cnt={all:items.length, none:0, self:0, reviewed:0, sent:0, done:0};
   items.forEach(f=>{ if(cnt[f.stage]!=null) cnt[f.stage]++; });
-  let h=`<h4>${hist?'考核表查詢・'+esc(listRound):isSup?'督導複核清單':'考核表（點名字開表）'}</h4>`;
-  if(ROUNDS.length) h+=`<div class="round-row">季別<select id="fRound" style="flex:1"><option value="">本季${SETTINGS.round?'（'+esc(SETTINGS.round)+'）':''}</option>${ROUNDS.slice().reverse().map(r=>`<option value="${esc(r)}" ${r===listRound?'selected':''}>${esc(r)}（已封存）</option>`).join('')}</select></div>`;
-  h+= hist ? '<div class="flow-legend">已封存的季別：唯讀，點名字可開啟、列印。</div>'
-    : isSup ? '<div class="flow-legend">護理長送來「待督導複核」的表：在督導欄簽名 →「複核完成」。</div>'
-    : '<div class="flow-legend"><span class="st">未填</span>→<span class="st">待評核</span>員工已自評→<span class="st">評核中</span>護理長暫存→<span class="st" style="background:#E3F4F1;color:var(--teal-dark)">已完成</span>　或　→<span class="st" style="background:#FAF1E4;color:#C2741A">待督導複核</span>→已完成</div>';
+  const roles=ROLE_ORDER.filter(r=>items.some(x=>x.role===r));
+  let h=`<h4>${listRound?esc(roundLabel(listRound))+' 考核表':isSup?'待督導複核':'考核表'}</h4>`;
+  h+= listRound ? '<div class="flow-legend">已封存，唯讀。點名字開啟、列印。</div>'
+    : isSup ? '<div class="flow-legend">護理長送來的表：在督導欄簽名後按「複核完成」。</div>'
+    : '<div class="flow-legend"><span class="st">未填</span>→<span class="st">待評核</span>→<span class="st">評核中</span>→<span class="st" style="background:#E3F4F1;color:var(--teal-dark)">已完成</span></div><div class="flow-legend" style="margin-top:-6px">需要督導時：評核中→<span class="st" style="background:#FAF1E4;color:#C2741A">待督導複核</span>→已完成</div>';
   h+='<div class="ffilter">'+FILTERS.map(([k,lab])=>`<button class="fbtn ${formFilter===k?'on':''}" data-f="${k}">${lab} ${cnt[k]||0}</button>`).join('')+'</div>';
-  h+='<input class="fsearch" id="fSearch" placeholder="搜尋姓名或員編…" value="'+esc(formSearch)+'">';
+  h+=`<div class="ftools"><input class="fsearch" id="fSearch" placeholder="搜尋姓名或員編" value="${esc(formSearch)}">
+      <select id="fRole" aria-label="職類"><option value="">全部職類</option>${roles.map(r=>`<option value="${r}" ${r===formRole?'selected':''}>${roleLabel(r)}</option>`).join('')}</select></div>`;
   const order={}; ROLE_ORDER.forEach((r,i)=>order[r]=i);
   items.sort((a,b)=>(order[a.role]-order[b.role])||(a.name<b.name?-1:1));
-  let li='';
-  items.forEach(f=>{ const id=empId(f.name);
-    li+=`<div class="form-item" data-slot="${esc(f.slotId||'')}" data-name="${esc(f.name)}" data-role="${f.role}" data-stage="${f.stage}" data-id="${id}">
-      <span>${id?`<span class="empid">${id}</span>`:''}<b>${esc(f.name)}</b> <span style="color:var(--muted)">${roleLabel(f.role)}</span>${f.zone?` <span style="color:var(--teal-dark);font-size:11.5px">${f.zone}</span>`:''}</span>
-      <span class="fstage ${f.stage}">${stageLabel(f.stage)}${(f.stage==='sent'||f.stage==='done')&&f.score!==''&&f.score!=null?' '+f.score:''}</span></div>`; });
-  h+='<div id="fListInner">'+(items.length?li:`<div class="cfg-note">${hist?'這一季沒有資料。':'目前沒有需要處理的考核表。'}</div>`)+'</div>';
-  if(!isSup && !hist) h+='<div class="cfg-note">「未填」的人點名字就能直接開表給分、評核完成；不必等本人自評。</div>';
+  const rows=items.map(f=>{ const id=empId(f.name), sc=(f.score!==''&&f.score!=null)?f.score:'';
+    return `<div class="form-item frow" tabindex="0" data-slot="${esc(f.slotId||'')}" data-name="${esc(f.name)}" data-role="${f.role}" data-stage="${f.stage}" data-id="${id}">
+      <span class="fr-id">${id||'—'}</span>
+      <span class="fr-name"><b>${esc(f.name)}</b><small>${roleLabel(f.role)}</small></span>
+      <span class="fr-sc">${(f.stage==='sent'||f.stage==='done'||listRound)&&sc!==''?sc:''}${f.zone?`<small>${esc(f.zone)}</small>`:''}</span>
+      <span class="fstage ${f.stage}">${stageLabel(f.stage)}</span></div>`; }).join('');
+  h+='<div class="fhead"><span>員編</span><span>姓名</span><span style="text-align:right">分數</span><span style="text-align:right">狀態</span></div>';
+  h+='<div id="fListInner">'+(items.length?rows:`<div class="cfg-note">${listRound?'這一季沒有資料。':isSup?'目前沒有送來的表。':'目前沒有考核表。'}</div>`)+'</div>';
+  h+='<div class="cfg-note" id="fCount"></div>';
+  if(!isSup && !listRound) h+='<div class="cfg-note">「未填」的人點名字就能直接開表給分，會談日期記開表當天；不必等本人自評。</div>';
   box.innerHTML=h;
-  const fr=$('fRound'); if(fr) fr.onchange=()=>switchListRound(fr.value);
   box.querySelectorAll('.fbtn').forEach(b=>b.onclick=()=>{ formFilter=b.dataset.f;
     box.querySelectorAll('.fbtn').forEach(x=>x.classList.toggle('on',x===b)); applyFormFilter(); });
   const si=$('fSearch'); if(si) si.oninput=()=>{ formSearch=si.value; applyFormFilter(); };
-  box.querySelectorAll('.form-item').forEach(el=>el.onclick=()=>{
-    const st=el.dataset.stage, who={name:el.dataset.name, role:el.dataset.role};
-    if(hist){ openForm(el.dataset.slot||'self_', who, true, {round:listRound, readonly:true}); return; }
-    if(isSup && st!=='sent' && st!=='done'){ toast('此表尚未送督導複核'); return; }
-    openForm(el.dataset.slot||('self_'+todayISO()), who, true);
+  const rs=$('fRole'); if(rs) rs.onchange=()=>{ formRole=rs.value; applyFormFilter(); };
+  box.querySelectorAll('.form-item').forEach(el=>{
+    const open=()=>{
+      const st=el.dataset.stage, who={name:el.dataset.name, role:el.dataset.role};
+      if(listRound){ openForm(el.dataset.slot||'self_', who, true, {round:listRound, readonly:true}); return; }
+      if(isSup && st!=='sent' && st!=='done'){ toast('此表尚未送督導複核'); return; }
+      openForm(el.dataset.slot||('self_'+todayISO()), who, true);
+    };
+    el.onclick=open; el.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } };
   });
   applyFormFilter();
-  applyCollapse('formsBox');
 }
 async function switchListRound(r){
-  listRound=r||''; formFilter='all'; formSearch='';
-  if(!listRound){ histList=[]; renderFormsList(); return; }
-  histList=[]; renderFormsList();
-  const inner=$('fListInner'); if(inner) inner.innerHTML='<div class="cfg-note">載入中…</div>';
-  try{
-    const res=await api({action:'listForms',pass:adminPass,round:listRound});
-    if(res&&res.ok){ histList=res.list||[]; renderFormsList(); }
-    else{ if(inner) inner.innerHTML='<div class="cfg-note">讀取失敗'+(res&&res.reason==='unknown_action'?'（後端尚未更新）':'')+'</div>'; }
-  }catch(e){ if(inner) inner.innerHTML='<div class="cfg-note">連線失敗</div>'; }
+  listRound=r||''; formFilter='all'; formSearch=''; formRole='';
+  histList=[];
+  if(listRound){
+    renderAdminArea();
+    const inner=$('fListInner'); if(inner) inner.innerHTML='<div class="cfg-note">載入中…</div>';
+    try{
+      const res=await api({action:'listForms',pass:adminPass,round:listRound});
+      if(res&&res.ok) histList=res.list||[];
+      else toast('讀取失敗'+(res&&res.reason==='unknown_action'?'（後端尚未更新）':''));
+    }catch(e){ toast('連線失敗'); }
+  }
+  renderAdminArea();
 }
 function applyFormFilter(){
-  const q=String(formSearch).trim();
+  const q=String(formSearch).trim(); let n=0;
   document.querySelectorAll('#formsBox .form-item').forEach(el=>{
-    const okF=(formFilter==='all'||el.dataset.stage===formFilter);
-    const okS=(!q||el.dataset.name.indexOf(q)>=0||(el.dataset.id||'').indexOf(q)>=0);
-    el.style.display=(okF&&okS)?'':'none';
+    const ok=(formFilter==='all'||el.dataset.stage===formFilter)
+      && (!formRole||el.dataset.role===formRole)
+      && (!q||el.dataset.name.indexOf(q)>=0||(el.dataset.id||'').indexOf(q)>=0);
+    el.style.display=ok?'':'none'; if(ok) n++;
   });
+  const fc=$('fCount'); if(fc) fc.textContent=`顯示 ${n} 筆`;
 }
+
+/* ---------- 預約與開放日期：預約進度 ---------- */
 function renderAdmin(){
   const box=$('adminBox'); box.classList.toggle('show',adminMode);
   if(!adminMode || !adminBookings){ box.innerHTML=''; return; }
   const booked=new Set(Object.values(adminBookings).map(b=>b.name));
-  let rows='<h4>各職類預約進度</h4>';
+  let rows='<h4>預約進度</h4>';
   ROLE_DIST.forEach(r=>{
     const done=ROSTER.filter(p=>p.role===r.role&&booked.has(p.name)).length;
     rows+=`<div class="role-row"><span class="role-name">${roleLabel(r.role)}</span>
@@ -1745,31 +1908,35 @@ function renderAdmin(){
     if(list.length) pend+=`<div class="grp"><b>${roleLabel(r.role)}</b> <span>(${list.length})：${list.join('、')}</span></div>`;
   });
   pend+='</div>';
-  // 送考核（各職類前 5%）— 僅護理長；同分比臨床業務
-  let rank='';
-  if(adminLevel==='admin'){
-    rank='<div class="pending"><h4>送考核（各職類前 5%）</h4>';
-    const scored=formsList.filter(f=>(f.stage==='sent'||f.stage==='done')&&f.score!==''&&f.score!=null&&!isNaN(+f.score))
-      .map(f=>Object.assign({},f,{score:+f.score,sub:(f.sub===''||f.sub==null)?null:+f.sub}));
-    if(!scored.length) rank+='<div class="cfg-note">尚無完成評核的考核表。</div>';
-    ROLE_ORDER.forEach(role=>{
-      const grp=scored.filter(f=>f.role===role).sort(rankCmp);
-      if(!grp.length) return;
-      const topN=Math.max(1,Math.ceil(grp.length*0.05));
-      rank+=`<div class="grp" style="margin-top:8px"><b>${roleLabel(role)}</b> <span>（${grp.length} 人，前 5% = ${topN} 位）</span></div>`;
-      grp.forEach((f,idx)=>{
-        const star=idx<topN;
-        rank+=`<div class="form-item" data-slot="${esc(f.slotId||'')}" data-name="${esc(f.name)}" data-role="${f.role}" data-stage="${f.stage}">
-          <span>${star?'★ ':''}${idx+1}. ${empId(f.name)?`<span class="empid">${empId(f.name)}</span>`:''}<b>${esc(f.name)}</b> <span style="color:var(--muted)">${f.score} 分</span></span>
-          <span class="fstage ${star?'done':''}">${star?'送考核':'列印'}</span></div>`;
-      });
+  box.innerHTML=rows+pend+(adminLevel==='view'?'':'<div class="cfg-note">點下方已預約的時段可開該人考核表。</div>');
+}
+
+/* ---------- 成績排名：送考核（各職類前 5%） ---------- */
+function renderTop5(){
+  const box=$('top5Box'); if(!box) return;
+  if(!(adminMode && adminLevel==='admin')){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='block';
+  const src=listRound?histList:formsList;
+  const scored=src.filter(f=>(f.stage==='sent'||f.stage==='done')&&f.score!==''&&f.score!=null&&!isNaN(+f.score))
+    .map(f=>Object.assign({},f,{score:+f.score,sub:(f.sub===''||f.sub==null)?null:+f.sub}));
+  let h=`<h4>送考核（各職類前 5%）</h4>`;
+  if(!scored.length) h+='<div class="cfg-note">尚無完成評核的考核表。</div>';
+  ROLE_ORDER.forEach(role=>{
+    const grp=scored.filter(f=>f.role===role).sort(rankCmp);
+    if(!grp.length) return;
+    const topN=Math.max(1,Math.ceil(grp.length*0.05));
+    h+=`<div class="grp" style="margin-top:10px;font-size:13px"><b>${roleLabel(role)}</b> <span style="color:var(--muted)">${grp.length} 人，前 5% 為 ${topN} 位</span></div>`;
+    grp.slice(0,topN).forEach((f,idx)=>{
+      h+=`<div class="form-item frow" tabindex="0" data-slot="${esc(f.slotId||'')}" data-name="${esc(f.name)}" data-role="${f.role}" data-stage="${f.stage}">
+        <span class="fr-id">${empId(f.name)||'—'}</span><span class="fr-name"><b>${idx+1}. ${esc(f.name)}</b><small>${roleLabel(f.role)}</small></span>
+        <span class="fr-sc">${f.score}${f.zone?`<small>${esc(f.zone)}</small>`:''}</span><span class="fstage done">送考核</span></div>`;
     });
-    rank+='</div>';
-  }
-  box.innerHTML=rows+pend+rank;
-  applyCollapse('adminBox');
+  });
+  box.innerHTML=h;
   box.querySelectorAll('.form-item').forEach(el=>el.onclick=()=>{
-    openForm(el.dataset.slot||('self_'+todayISO()), {name:el.dataset.name, role:el.dataset.role}, true);
+    const who={name:el.dataset.name, role:el.dataset.role};
+    if(listRound) openForm(el.dataset.slot||'self_', who, true, {round:listRound, readonly:true});
+    else openForm(el.dataset.slot||('self_'+todayISO()), who, true);
   });
 }
 
@@ -1940,8 +2107,8 @@ function enterAdmin(){
     showView('admin'); buildCfgEditor(); renderFormsList(); renderZoneBox(); renderRoundBox(); }
 }
 function exitAdmin(){
-  adminMode=false; adminBookings=null; adminPass=''; adminLevel=''; STAFF={}; staffError=''; formFilter='all'; formSearch=''; formsList=[]; listRound=''; histList=[];
-  ['cfgBox','formsBox','zoneBox','walkinBox','roundBox'].forEach(id=>{ $(id).style.display='none'; $(id).innerHTML=''; });
+  adminMode=false; adminBookings=null; adminPass=''; adminLevel=''; STAFF={}; staffError=''; formFilter='all'; formSearch=''; formRole=''; formsList=[]; listRound=''; histList=[]; adminSection='forms';
+  ['cfgBox','formsBox','zoneBox','walkinBox','roundBox','top5Box'].forEach(id=>{ $(id).style.display='none'; $(id).innerHTML=''; $(id).classList.remove('sec-hide'); });
   $('adminBtn').classList.remove('on'); $('adminBtn').textContent='主管專區'; showView('cover');
 }
 $('adminBtn').onclick=()=>{ if(adminMode) exitAdmin(); else enterAdmin(); };
