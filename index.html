@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>急診護理考核 v21</title>
+<title>急診護理考核 v22</title>
 <style>
   :root{
     --bg:#F5F7F9; --surface:#FFFFFF; --ink:#1F2A37; --muted:#5B6876; --hair:#E4E9ED;
@@ -375,7 +375,7 @@
 
 <header>
   <div class="head-inner">
-    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v21</span></small></div>
+    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v22</span></small></div>
     <button class="admin-toggle" id="adminBtn">主管專區</button>
   </div>
 </header>
@@ -699,11 +699,55 @@ function fmtTime(t){ const d=tpe(t); if(!d||isNaN(d)) return '';
   return `${+ymd[1]}/${+ymd[2]}（${wd}）${p[1]}`; }
 function windowState(){ const now=new Date(), o=tpe(SETTINGS.openAt), c=tpe(SETTINGS.closeAt);
   if(o && now<o) return 'not_open'; if(c && now>c) return 'closed'; return 'open'; }
+// 「尚未開放」：開放時間設在遠未來，等護理長按「開放」（後端不用改）
+const HOLD='2099-12-31T00:00';
+function isHold(){ return SETTINGS.openAt===HOLD; }
+function tpeNow(){ return new Date(Date.now()+8*3600e3).toISOString().slice(0,16); }
+function tpeEndOfDay(fromMs, days){ return new Date(fromMs+8*3600e3+days*86400e3).toISOString().slice(0,10)+'T23:59'; }
+function closeAfterWeeks(w){ return tpeEndOfDay(Date.now(), w*7); }
+function extendWeek(){ const c=tpe(SETTINGS.closeAt), base=(c&&c>new Date())?c.getTime():Date.now(); return tpeEndOfDay(base,7); }
+function dayLabel(t){ const ymd=t.slice(0,10).split('-'); return `${+ymd[1]}/${+ymd[2]}（${WD_TC[new Date(t.slice(0,10)+'T00:00:00').getDay()].slice(1)}）`; }
 function windowMsg(){ const w=windowState();
+  if(w==='not_open' && isHold()) return '本季尚未開放，護理長開放後即可填寫自評與預約';
   return w==='not_open' ? `本季將於 ${fmtTime(SETTINGS.openAt)} 開放填寫與預約`
        : w==='closed'   ? `本季自評與預約已於 ${fmtTime(SETTINGS.closeAt)} 截止，請洽護理長` : ''; }
-function rejectMsg(reason){ return reason==='not_open' ? `還沒開放：${fmtTime(SETTINGS.openAt)} 起開放`
+function rejectMsg(reason){ return reason==='not_open' ? (isHold()?'還沒開放，請等護理長開放':`還沒開放：${fmtTime(SETTINGS.openAt)} 起開放`)
   : reason==='closed' ? '本季已截止，請洽護理長' : ''; }
+// 開放時間的按鈕（季別與名單、主管專區頂部共用）
+function windowButtons(){
+  const w=windowState();
+  if(w!=='open') return `<div class="round-row">
+      <button class="cfg-save wopen" data-w="1">開放 1 週（至 ${dayLabel(closeAfterWeeks(1))}）</button>
+      <button class="cfg-save wopen" data-w="2">開放 2 週（至 ${dayLabel(closeAfterWeeks(2))}）</button></div>`;
+  return `<div class="round-row">${SETTINGS.closeAt
+      ? `<button class="addbtn wext">延長 1 週（至 ${dayLabel(extendWeek())}）</button>`
+      : `<button class="addbtn wset" data-w="1">1 週後截止（${dayLabel(closeAfterWeeks(1))}）</button><button class="addbtn wset" data-w="2">2 週後截止（${dayLabel(closeAfterWeeks(2))}）</button>`}
+      <button class="cfg-clear wpause">暫停開放</button></div>`;
+}
+function windowStatus(){
+  const w=windowState();
+  if(w==='open') return `<b>開放中</b>${SETTINGS.openAt&&!isHold()?'，'+esc(fmtTime(SETTINGS.openAt))+' 起':''}${SETTINGS.closeAt?'，<b>'+esc(fmtTime(SETTINGS.closeAt))+'</b> 自動截止':'，未設截止'}`;
+  if(w==='not_open') return isHold()?'<b>尚未開放</b>，員工還不能填寫自評和預約':`<b>尚未開放</b>，${esc(fmtTime(SETTINGS.openAt))} 自動開放`;
+  return `<b>已截止</b>（${esc(fmtTime(SETTINGS.closeAt))}）`;
+}
+function bindWindowButtons(root){
+  root.querySelectorAll('.wopen').forEach(b=>b.onclick=()=>{ const n=+b.dataset.w, c=closeAfterWeeks(n);
+    if(!confirm(`從現在開放 ${n} 週：\n員工即刻起可以填寫自評、預約會談，${fmtTime(c)} 自動截止。\n\n確定開放？`)) return;
+    setWindow(tpeNow(), c, `已開放，${fmtTime(c)} 自動截止`); });
+  root.querySelectorAll('.wset').forEach(b=>b.onclick=()=>{ const c=closeAfterWeeks(+b.dataset.w);
+    setWindow(SETTINGS.openAt, c, `已設定 ${fmtTime(c)} 自動截止`); });
+  root.querySelectorAll('.wext').forEach(b=>b.onclick=()=>{ const c=extendWeek();
+    setWindow(SETTINGS.openAt, c, `已延長至 ${fmtTime(c)}`); });
+  root.querySelectorAll('.wpause').forEach(b=>b.onclick=()=>{
+    if(!confirm('暫停開放：員工將不能填寫自評和預約（已填的資料都保留）。\n要再按「開放」才會恢復。\n\n確定暫停？')) return;
+    setWindow(HOLD, '', '已暫停，員工端顯示「尚未開放」'); });
+}
+async function setWindow(openAt, closeAt, okMsg){
+  try{ const r=await api({action:'setSettings',pass:adminPass,openAt:openAt||'',closeAt:closeAt||''});
+    if(r&&r.ok){ SETTINGS=Object.assign(SETTINGS,r.settings||{}); renderCover(); renderAdminArea(); toast(okMsg); }
+    else toast(r&&r.reason==='unknown_action'?'後端尚未更新':'設定失敗，請再試一次');
+  }catch(e){ toast('連線失敗，請再試一次'); }
+}
 // 考核名單由後端組成：帳號中心（啟用中）＋ roster 分頁裡帳號中心沒有的人
 function rosterDiff(){
   if(!Object.keys(STAFF).length) return null;
@@ -740,20 +784,18 @@ function renderRoundBox(){
   h+=`<textarea class="round-area" id="rdNotes" placeholder="首頁「本季期程與說明」（空白則顯示預設流程說明）">${esc(SETTINGS.notes)}</textarea>`;
   h+=`<div class="round-row"><button class="cfg-save" id="rdSave">儲存期程與說明</button></div>`;
   // 員工開放時間
-  const wState=windowState(), sched=!!(SETTINGS.openAt||SETTINGS.closeAt);
   h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:14px">員工開放時間</div>`;
-  h+=`<div class="cfg-note" style="margin:2px 0 6px">目前：<b>${wState==='open'?'開放中':wState==='not_open'?'尚未開放':'已截止'}</b>${windowMsg()?'，'+esc(windowMsg()):SETTINGS.closeAt?'，'+esc(fmtTime(SETTINGS.closeAt))+' 截止':''}</div>`;
-  h+=`<div class="round-row"><label><input type="radio" name="rdMode" value="now" ${sched?'':'checked'}> 立即開放</label>
-      <label><input type="radio" name="rdMode" value="sched" ${sched?'checked':''}> 指定時間</label></div>`;
-  h+=`<div id="rdSched" style="${sched?'':'display:none'}">
-      <div class="round-row">開放<input type="datetime-local" id="rdOpen" value="${esc(SETTINGS.openAt)}"></div>
-      <div class="round-row">截止<input type="datetime-local" id="rdClose" value="${esc(SETTINGS.closeAt)}"><span class="cfg-note" style="margin:0">（選填）</span></div></div>`;
-  h+=`<div class="round-row"><button class="cfg-save" id="rdWinSave">儲存開放時間</button></div>`;
-  h+=`<div class="cfg-note">指定時間前，員工看得到首頁但不能填自評、不能預約；時間一到自動開放，不用再按。主管專區不受影響，可先開表評核。</div>`;
+  h+=`<div class="cfg-note" style="margin:2px 0 6px">目前：${windowStatus()}</div>`;
+  h+=windowButtons();
+  h+=`<div class="cfg-note">按「開放」就從現在開始，到期當天 23:59 自動截止。沒開放時，員工看得到首頁但不能填自評、不能預約；主管專區不受影響，可以先開表評核。</div>`;
+  h+=`<details class="round-more"><summary class="cfg-note" style="cursor:pointer">其他：自訂開放／截止時間</summary>
+      <div class="round-row">開放<input type="datetime-local" id="rdOpen" value="${isHold()?'':esc(SETTINGS.openAt)}"><span class="cfg-note" style="margin:0">（空白＝現在）</span></div>
+      <div class="round-row">截止<input type="datetime-local" id="rdClose" value="${esc(SETTINGS.closeAt)}"></div>
+      <div class="round-row"><button class="addbtn" id="rdWinSave">儲存自訂時間</button></div></details>`;
   h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:14px">封存本季、開始下一季</div>`;
   h+=`<div class="round-row">封存名稱<input id="rdOld" value="${esc(oldDef)}">新季別<input id="rdNew" value="${esc(newDef)}"></div>`;
   h+=`<div class="round-row"><button class="cfg-clear" id="rdNewRound" style="flex:1">封存本季並開新一輪</button></div>`;
-  h+=`<div class="cfg-note">新一季會套用上面的「員工開放時間」，可以先設好下週的開放時間再封存。</div>`;
+  h+=`<div class="cfg-note">封存後新一季先「尚未開放」，準備好再按上面的「開放 1 週／2 週」。</div>`;
   h+=`<div class="cfg-note">目前的考核表和預約會另存成「forms_封存名稱」「bookings_封存名稱」兩個分頁，確認份數一致後才清空；考核名單、開放日期、簽名檔保留。第一次做之前，建議先在試算表「檔案 → 建立副本」備份。</div>`;
   h+=`<div class="cfg-note">封存後的季別會出現在最上方的季別切換，護理長和督導都能點進去查詢、列印。${ROUNDS.length?'已封存：'+ROUNDS.map(r=>esc(roundLabel(r))).join('、'):''}</div>`;
   h+=`<div class="sec-sep"></div><div style="font-weight:700;font-size:14px">考核名單（依帳號中心）</div>`;
@@ -774,23 +816,15 @@ function renderRoundBox(){
   $('rdSave').onclick=saveRoundSettings;
   $('rdNewRound').onclick=doNewRound;
   $('rdRefresh').onclick=refreshAccounts;
-  box.querySelectorAll('input[name=rdMode]').forEach(r=>r.onchange=()=>{ $('rdSched').style.display=(r.value==='sched'&&r.checked)?'':'none'; });
   $('rdWinSave').onclick=saveWindow;
-}
-function readWindowInputs(){
-  const sched=(document.querySelector('input[name=rdMode]:checked')||{}).value==='sched';
-  const o=sched?($('rdOpen').value||'').slice(0,16):'', c=sched?($('rdClose').value||'').slice(0,16):'';
-  return {sched, openAt:o, closeAt:c};
+  bindWindowButtons(box);
 }
 async function saveWindow(){
-  const w=readWindowInputs();
-  if(w.sched && !w.openAt && !w.closeAt){ toast('請填開放時間（或改選「立即開放」）'); return; }
-  if(w.openAt && w.closeAt && w.closeAt<=w.openAt){ toast('截止時間要晚於開放時間'); return; }
-  try{ const r=await api({action:'setSettings',pass:adminPass,openAt:w.openAt,closeAt:w.closeAt});
-    if(r&&r.ok){ SETTINGS=Object.assign(SETTINGS,r.settings||{}); renderCover(); renderAdminArea();
-      toast(w.openAt?`已設定：${fmtTime(w.openAt)} 自動開放`:w.closeAt?`已設定：${fmtTime(w.closeAt)} 截止`:'已設定為立即開放'); }
-    else toast(r&&r.reason==='unknown_action'?'後端尚未更新':'儲存失敗');
-  }catch(e){ toast('連線失敗'); }
+  const o=($('rdOpen').value||'').slice(0,16), c=($('rdClose').value||'').slice(0,16);
+  if(!o && !c){ toast('請填開放或截止時間'); return; }
+  if(o && c && c<=o){ toast('截止時間要晚於開放時間'); return; }
+  if(c && tpe(c)<=new Date()){ toast('截止時間已經過了'); return; }
+  setWindow(o, c, o&&tpe(o)>new Date()?`已設定：${fmtTime(o)} 自動開放`:`已開放${c?'，'+fmtTime(c)+' 截止':''}`);
 }
 async function saveRoundSettings(){
   try{ const r=await api({action:'setSettings',pass:adminPass,period:$('rdPeriod').value,notes:$('rdNotes').value});
@@ -803,14 +837,13 @@ async function doNewRound(){
   if(!oldN||!newN){ toast('請填封存名稱和新季別'); return; }
   if(oldN===newN){ toast('兩個名稱不能一樣'); return; }
   if(ROUNDS.indexOf(oldN)>=0){ toast('「'+oldN+'」已經封存過，請換名稱'); return; }
-  const nF=formsList.length, nB=Object.keys(adminBookings||{}).length, win=readWindowInputs();
-  const winTxt = win.openAt ? `新一季員工端在 ${fmtTime(win.openAt)} 自動開放${win.closeAt?'，'+fmtTime(win.closeAt)+' 截止':''}。`
-               : win.closeAt ? `新一季立即開放，${fmtTime(win.closeAt)} 截止。` : '新一季立即開放給員工。';
+  const nF=formsList.length, nB=Object.keys(adminBookings||{}).length;
+  const winTxt='新一季先不開放給員工；準備好後在主管專區按「開放 1 週／2 週」。';
   if(!confirm(`將把目前 ${nF} 份考核表、${nB} 筆預約封存為「${roundLabel(oldN)}」，然後清空，開始「${roundLabel(newN)}」。\n${winTxt}\n\n考核名單、開放日期、簽名檔保留；「本季不考核」標記會清除。封存後可從最上方的季別切換查詢與列印。\n\n確定嗎？`)) return;
   const typed=prompt(`再次確認：請輸入新季別名稱「${newN}」`);
   if((typed||'').trim()!==newN){ toast('名稱不符，已取消（資料沒有變動）'); return; }
   try{
-    const r=await api({action:'newRound',pass:adminPass,oldName:oldN,newName:newN,openAt:win.openAt,closeAt:win.closeAt});
+    const r=await api({action:'newRound',pass:adminPass,oldName:oldN,newName:newN,openAt:HOLD,closeAt:''});
     if(r&&r.ok){
       toast(`已封存 ${r.archivedForms} 份考核表，開始「${r.round}」`);
       SETTINGS.round=r.round; listRound=''; histList=[]; zoneCounts={'護理師組':[null,null,null,null],'護佐行政組':[1,2,5,0]}; zoneExpectSet={}; zonePreview={};
@@ -1525,7 +1558,8 @@ function renderCover(){
   const w=windowState(), msg=windowMsg();
   let g=$('coverGate'); if(!g){ g=document.createElement('div'); g.id='coverGate'; g.className='cover-gate'; $('coverPeriod').after(g); }
   g.style.display=msg?'block':'none';
-  g.innerHTML = w==='not_open' ? `尚未開放　<b>${esc(fmtTime(SETTINGS.openAt))}</b> 起可填寫自評與預約${SETTINGS.closeAt?'，'+esc(fmtTime(SETTINGS.closeAt))+' 截止':''}`
+  g.innerHTML = (w==='not_open' && isHold()) ? `<b>尚未開放</b>　護理長開放後即可填寫自評與預約`
+    : w==='not_open' ? `尚未開放　<b>${esc(fmtTime(SETTINGS.openAt))}</b> 起可填寫自評與預約${SETTINGS.closeAt?'，'+esc(fmtTime(SETTINGS.closeAt))+' 截止':''}`
     : w==='closed' ? `本季已於 <b>${esc(fmtTime(SETTINGS.closeAt))}</b> 截止` : '';
   if(w==='open' && SETTINGS.closeAt){ g.style.display='block'; g.innerHTML=`開放中，<b>${esc(fmtTime(SETTINGS.closeAt))}</b> 截止`; }
   ['goSelf','goBook'].forEach(id=>$(id).classList.toggle('locked', w!=='open'));
@@ -1849,7 +1883,11 @@ function renderAdminShell(){
     nt.innerHTML=`<div class="warnbox">現在是 <b>${esc(roundLabel(curRoundDefault()))}</b>，系統裡目前仍是上一季的資料。請先到「季別與名單」把它封存為「${esc(prevRoundDefault())}」，第二季才會從空白開始，員工也才能填新的自評。<br><button class="addbtn" id="goSetup">前往封存</button></div>`;
     $('goSetup').onclick=()=>{ adminSection='setup'; applySection(); window.scrollTo(0,$('roundBox').offsetTop-80); };
   }else if(!hist && adminLevel!=='view' && windowState()!=='open'){
-    nt.innerHTML=`<div class="okbox">員工端${windowState()==='not_open'?'尚未開放：'+esc(fmtTime(SETTINGS.openAt))+' 自動開放。主管專區照常可用，可以先開表評核':'已截止：'+esc(fmtTime(SETTINGS.closeAt))}。</div>`;
+    const w=windowState();
+    nt.innerHTML = (adminLevel==='admin' && (isHold()||w==='closed'))
+      ? `<div class="warnbox">員工端${isHold()?'尚未開放':'已於 '+esc(fmtTime(SETTINGS.closeAt))+' 截止'}。準備好就按開放，從現在開始計算：${windowButtons()}</div>`
+      : `<div class="okbox">員工端${w==='not_open'?(isHold()?'尚未開放，等護理長開放':'尚未開放：'+esc(fmtTime(SETTINGS.openAt))+' 自動開放')+'。主管專區照常可用':'已截止：'+esc(fmtTime(SETTINGS.closeAt))}。</div>`;
+    bindWindowButtons(nt);
   }else nt.innerHTML='';
 }
 function renderAdminSummary(){
