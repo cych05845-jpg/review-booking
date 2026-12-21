@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>急診護理考核 v23</title>
+<title>急診護理考核 v24</title>
 <style>
   :root{
     --bg:#F5F7F9; --surface:#FFFFFF; --ink:#1F2A37; --muted:#5B6876; --hair:#E4E9ED;
@@ -136,6 +136,7 @@
   .slot.taken{background:var(--taken-bg); color:var(--taken-ink); border-color:var(--taken-bg); cursor:not-allowed;}
   .slot.taken:hover{transform:none; border-color:var(--taken-bg);}
   .slot.taken .sub{color:var(--taken-ink);}
+  .slot.past{background:repeating-linear-gradient(135deg,#F3F5F7 0 6px,#ECEFF2 6px 12px); border-color:#E4E9ED;}
   .slot.mine{background:var(--teal); color:#fff; border-color:var(--teal);}
   .slot.mine .sub{color:#D6F1EC;}
   .slot.mine:hover{border-color:var(--teal-dark); background:var(--teal-dark);}
@@ -378,7 +379,7 @@
 
 <header>
   <div class="head-inner">
-    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v23</span></small></div>
+    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v24</span></small></div>
     <button class="admin-toggle" id="adminBtn">主管專區</button>
   </div>
 </header>
@@ -437,7 +438,7 @@
   <div id="board"></div>
 </div>
 
-<footer>本週共開放 <b id="totalSlots">0</b> 格 · 尚餘 <b id="freeSlots">0</b> 格 · 待預約 <b id="pendingPeople">0</b> 人</footer>
+<footer>本季共開放 <b id="totalSlots">0</b> 格 · 尚餘 <b id="freeSlots">0</b> 格 · 待預約 <b id="pendingPeople">0</b> 人</footer>
 
 <div class="overlay" id="overlay">
   <div class="modal">
@@ -497,6 +498,7 @@ let occupied=new Set();   // 已被佔用的 slotId（不含姓名，給所有�
 let myslot=null;          // 目前使用者自己的時段
 let myFormStage='';       // 本人考核表狀態（鎖定判斷）
 function empFormLocked(){ return ['reviewed','sent','done'].indexOf(myFormStage)>=0; }
+let adminDups=[];        // 後端檢查到的重複預約（同格兩人／一人兩格）
 let adminBookings=null;   // slotId→{name,role}，僅通過管理密碼後取得
 let adminPass='';         // 管理密碼（驗證成功後保存，供輪詢更新）
 let adminLevel='';        // 'view'=小組長以上看名單 / 'admin'=護理長 / 'super'=督導
@@ -586,7 +588,7 @@ async function refreshMine(){
 async function fetchAdmin(pass,silent){
   try{
     const r=await api({action:'admin',pass});
-    if(r&&r.ok){ adminBookings=r.bookings||{}; adminPass=pass; adminMode=true; adminLevel=r.level||'view';
+    if(r&&r.ok){ adminBookings=r.bookings||{}; adminDups=r.dups||[]; adminPass=pass; adminMode=true; adminLevel=r.level||'view';
       $('adminBtn').classList.add('on'); $('adminBtn').textContent='離開主管專區';
       if(!silent){
         showView('admin');
@@ -666,6 +668,10 @@ function buildCfgEditor(){
 async function saveCfg(){
   if(!cfgDraft.length){ toast('開放清單是空的，未儲存（避免清空預約日期）'); return; }
   const open=[]; cfgDraft.forEach(d=>d.shifts.forEach(sh=>open.push({date:d.date,shift:sh})));
+  const keep=new Set(open.map(o=>o.date+'_'+o.shift));
+  const lost=Object.keys(adminBookings||{}).filter(id=>{ const [d,k]=id.split('_'); return !keep.has(d+'_'+k); })
+    .sort().map(id=>`${adminBookings[id].name}（${labelOf(id).replace('　',' ')}）`);
+  if(lost.length && !confirm(`注意：這次儲存會拿掉 ${lost.length} 個已有人預約的時段：\n${lost.join('\n')}\n\n他們的預約紀錄會保留，但時段表上看不到，請通知他們改約。\n仍要儲存嗎？`)) return;
   const total=open.length*4;
   if(total<ROSTER.length && !confirm(`目前共 ${total} 格，少於 ${ROSTER.length} 人，可能不夠。仍要儲存嗎？`)) return;
   try{ const r=await api({action:'setConfig',pass:adminPass,open});
@@ -884,6 +890,8 @@ function showSigDate(id){ const el=document.getElementById('date_'+id); if(el) e
 function markSigDate(id){ if(!sigDates[id]){ sigDates[id]=todayStr(); showSigDate(id); } }
 const $=id=>document.getElementById(id);
 const slotId=(date,sk,t)=>`${date}_${sk}_${t}`;
+function slotPast(id){ const [d,,t]=String(id).split('_'); return new Date(d+'T'+t+':00+08:00')<=new Date(); }
+function onBoard(id){ const [d,k]=String(id).split('_'); return DAYS.some(x=>x.date===d && (x.shifts||[]).includes(k)); }
 function myBooking(){ return myslot; }
 const WD_TC=['週日','週一','週二','週三','週四','週五','週六'];
 function labelOf(id){ const [date,sk,t]=String(id||'').split('_');
@@ -1627,14 +1635,15 @@ function render(){
   renderAdmin();
 
   const board=$('board'); board.innerHTML='';
-  let grand=0;
+  let grand=0, freeAll=0;
   DAYS.forEach(day=>{
     const dayShifts=(day.shifts||['night','eve','day']).map(k=>SHIFT_BY[k]).filter(Boolean);
-    let taken=0; const total=dayShifts.length*4; grand+=total;
-    dayShifts.forEach(sh=>sh.times.forEach(t=>{ if(occupied.has(slotId(day.date,sh.key,t))) taken++; }));
+    let free=0; const total=dayShifts.length*4; grand+=total;
+    dayShifts.forEach(sh=>sh.times.forEach(t=>{ const id=slotId(day.date,sh.key,t); if(!occupied.has(id)&&!slotPast(id)) free++; }));
+    freeAll+=free;
     const card=document.createElement('div'); card.className='day';
     card.innerHTML=`<div class="day-head"><span class="day-date">${day.d}</span>
-      <span class="day-wd">${day.wd}</span><span class="day-left">餘 ${total-taken} / ${total}</span></div>`;
+      <span class="day-wd">${day.wd}</span><span class="day-left">${free?'餘 '+free+' / '+total:'已滿或已過'}</span></div>`;
     dayShifts.forEach(sh=>{
       const block=document.createElement('div'); block.className='shift '+sh.cls;
       block.innerHTML=`<div class="shift-label"><span class="shift-tag">${sh.label}</span>
@@ -1644,21 +1653,22 @@ function render(){
         const id=slotId(day.date,sh.key,t);
         const isMine=(id===myslot);
         const adminWho=(adminMode&&adminBookings)?adminBookings[id]:null;
-        const taken=occupied.has(id)||!!adminWho;
+        const taken=occupied.has(id)||!!adminWho, past=slotPast(id);
         const btn=document.createElement('button'); btn.className='slot';
         if(isMine){ btn.classList.add('mine'); btn.innerHTML=`${t}<span class="sub">您的時段</span>`; }
-        else if(taken){ btn.classList.add('taken'); btn.innerHTML=`${t}<span class="sub">${adminWho?adminWho.name:'已約'}</span>`; }
+        else if(taken){ btn.classList.add('taken'); btn.innerHTML=`${t}<span class="sub">${adminWho?esc(adminWho.name):'已約'}</span>`; }
+        else if(past){ btn.classList.add('taken','past'); btn.innerHTML=`${t}<span class="sub">已過</span>`; }
         else{ btn.innerHTML=`${t}<span class="sub">可預約</span>`; }
-        btn.onclick=()=>onSlot(id, taken&&!isMine, isMine); grid.appendChild(btn);
+        btn.onclick=()=>onSlot(id, taken&&!isMine, isMine, past); grid.appendChild(btn);
       });
       block.appendChild(grid); card.appendChild(block);
     });
     board.appendChild(card);
   });
 
-  const used=occupied.size;
-  $('totalSlots').textContent=grand; $('freeSlots').textContent=grand-used;
-  $('pendingPeople').textContent=ROSTER.length-used;
+  const used=[...occupied].filter(onBoard).length;
+  $('totalSlots').textContent=grand; $('freeSlots').textContent=freeAll;
+  $('pendingPeople').textContent=Math.max(0,ROSTER.length-used);
 }
 
 let formFilter='all', formSearch='';
@@ -2005,6 +2015,15 @@ function renderAdmin(){
   if(!adminMode || !adminBookings){ box.innerHTML=''; return; }
   const booked=new Set(Object.values(adminBookings).map(b=>b.name));
   let rows='<h4>預約進度</h4>';
+  if(adminDups.length){
+    rows+=`<div class="warnbox"><b>試算表裡有重複的預約，請到 bookings 分頁刪掉多的那一列：</b><br>${adminDups.map(d=>d.type==='slot'
+      ? `同一時段 ${esc(labelOf(d.slotId))}：${d.names.map(esc).join('、')}`
+      : `${esc(d.name)} 同時佔了 ${d.slots.map(x=>esc(labelOf(x))).join('、')}`).join('<br>')}</div>`;
+  }
+  const off=Object.keys(adminBookings).filter(id=>!onBoard(id));
+  if(off.length) rows+=`<div class="warnbox"><b>${off.length} 筆預約的時段已不在開放日期裡</b>（日期或班別被拿掉了），請通知改約：<br>${off.sort().map(id=>esc(adminBookings[id].name)+'（'+esc(labelOf(id))+'）').join('、')}</div>`;
+  const nSlots=DAYS.reduce((n,d)=>n+(d.shifts||[]).length*4,0);
+  if(nSlots<ROSTER.length) rows+=`<div class="cfg-note">目前開放 ${nSlots} 格，考核名單 ${ROSTER.length} 人；不約時段的人可以直接填自評，或用「臨時會談」開表。</div>`;
   ROLE_DIST.forEach(r=>{
     const done=ROSTER.filter(p=>p.role===r.role&&booked.has(p.name)).length;
     rows+=`<div class="role-row"><span class="role-name">${roleLabel(r.role)}</span>
@@ -2049,7 +2068,7 @@ function renderTop5(){
   });
 }
 
-function onSlot(id,takenByOther,isMine){
+function onSlot(id,takenByOther,isMine,past){
   // 管理檢視（護理長/小組長以上）：點已約格 → 開該人考核表接續評核
   if(adminMode && adminBookings){
     const who=adminBookings[id];
@@ -2065,6 +2084,7 @@ function onSlot(id,takenByOther,isMine){
     openForm(id, currentUser, false); return;   // 開自己的考核表（自評）
   }
   if(takenByOther){ toast('這個時段已被預約，請改選其他'); return; }
+  if(past){ toast('這個時段已經過了，請改選其他'); return; }
   const mine=myslot;
   if(mine) confirmBox('更改時段','您已預約 <span class="big">'+labelOf(mine)+'</span><br>要改為 <span class="big">'+labelOf(id)+'</span> 嗎？', ()=>commitBook(id));
   else     confirmBox('確認預約','確認預約　<span class="big">'+labelOf(id)+'</span>？<br><span style="font-size:13px">送出後此時段即固定為您所有。</span>', ()=>commitBook(id));
@@ -2078,6 +2098,9 @@ function commitBook(id){
         else if(r&&r.reason==='taken'){ toast('這個時段剛被選走，請改選其他'); pollBookings(); }
         else if(r&&r.reason==='busy'){ toast('系統忙碌，請再按一次'); }
         else if(r&&(r.reason==='not_open'||r.reason==='closed')){ toast(rejectMsg(r.reason)); }
+        else if(r&&r.reason==='past'){ toast('這個時段已經過了，請改選其他'); render(); }
+        else if(r&&r.reason==='invalid'){ toast('這個時段已不開放，已重新載入，請改選其他'); loadFromServer(); }
+        else if(r&&r.reason==='not_in_roster'){ toast('考核名單找不到您的名字，請洽護理長'); }
         else toast('預約失敗，請再試一次');
       }).catch(()=>toast('連線失敗，請再試一次'));
   }else{ // 示範模式
@@ -2218,7 +2241,7 @@ function enterAdmin(){
     showView('admin'); buildCfgEditor(); renderFormsList(); renderZoneBox(); renderRoundBox(); }
 }
 function exitAdmin(){
-  adminMode=false; adminBookings=null; adminPass=''; adminLevel=''; STAFF={}; staffError=''; SKIPPED=[]; formFilter='all'; formSearch=''; formRole=''; formsList=[]; listRound=''; histList=[]; adminSection='forms';
+  adminMode=false; adminBookings=null; adminDups=[]; adminPass=''; adminLevel=''; STAFF={}; staffError=''; SKIPPED=[]; formFilter='all'; formSearch=''; formRole=''; formsList=[]; listRound=''; histList=[]; adminSection='forms';
   ['cfgBox','formsBox','zoneBox','walkinBox','roundBox','top5Box'].forEach(id=>{ $(id).style.display='none'; $(id).innerHTML=''; $(id).classList.remove('sec-hide'); });
   $('adminBtn').classList.remove('on'); $('adminBtn').textContent='主管專區'; showView('cover');
 }
