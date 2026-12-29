@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>急診護理考核 v27</title>
+<title>急診護理考核 v28</title>
 <style>
   :root{
     --bg:#F5F7F9; --surface:#FFFFFF; --ink:#1F2A37; --muted:#5B6876; --hair:#E4E9ED;
@@ -400,7 +400,7 @@
 
 <header>
   <div class="head-inner">
-    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v27</span></small></div>
+    <div class="title"><button class="home-link" id="homeBtn" style="display:none">‹ 回首頁</button>急診護理考核<small><span id="hdrRound"></span>嘉義基督教醫院急診　<span style="display:inline-block;background:#0d6e6e;color:#fff;border-radius:6px;padding:1px 7px;font-weight:700;letter-spacing:.5px">v28</span></small></div>
     <button class="admin-toggle" id="adminBtn">主管專區</button>
   </div>
 </header>
@@ -868,7 +868,7 @@ async function doNewRound(){
   if(ROUNDS.indexOf(oldN)>=0){ toast('「'+oldN+'」已經封存過，請換名稱'); return; }
   const nF=formsList.length, nB=Object.keys(adminBookings||{}).length;
   const winTxt='新一季先不開放給員工；準備好後在主管專區選截止日、按「開放」。';
-  if(!confirm(`將把目前 ${nF} 份考核表、${nB} 筆預約封存為「${roundLabel(oldN)}」，然後清空，開始「${roundLabel(newN)}」。\n${winTxt}\n\n考核名單、開放日期、簽名檔保留；「本季不考核」標記會清除。封存後可從最上方的季別切換查詢與列印。\n\n確定嗎？`)) return;
+  if(!confirm(`將把目前 ${nF} 份考核表、${nB} 筆預約封存為「${roundLabel(oldN)}」，然後清空，開始「${roundLabel(newN)}」。\n${winTxt}\n\n考核名單、開放日期保留；「本季不考核」標記會清除；護理長、督導的簽名檔會刪除，新一季簽第一份時再「存為簽名檔」。封存後可從最上方的季別切換查詢與列印。\n\n確定嗎？`)) return;
   const typed=prompt(`再次確認：請輸入新季別名稱「${newN}」`);
   if((typed||'').trim()!==newN){ toast('名稱不符，已取消（資料沒有變動）'); return; }
   try{
@@ -1617,7 +1617,7 @@ function saveMySig(id){
 
   const d=sigData(id); if(!d){ toast('請先在此欄簽一次名，再存為簽名檔'); return; }
   api({action:'saveSig', pass:adminPass, dataURL:d})
-    .then(r=>{ if(r&&r.ok) toast('簽名檔已儲存，下次可一鍵套用'); else toast('儲存失敗'); })
+    .then(r=>{ if(r&&r.ok) toast('簽名檔已儲存，本季可一鍵套用（封存時自動刪除）'); else toast('儲存失敗'); })
     .catch(()=>toast('連線失敗'));
 }
 function applyMySig(id){
